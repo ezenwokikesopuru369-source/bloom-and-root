@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 Future<void> main() async {
@@ -461,37 +462,164 @@ class CartPage extends StatelessWidget {
   }
 }
 
-class AccountPage extends StatelessWidget {
+
+class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
 
   @override
+  State<AccountPage> createState() => _AccountPageState();
+}
+
+class _AccountPageState extends State<AccountPage> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  bool isLogin = true;
+  bool loading = false;
+
+  Future<void> authenticate() async {
+    setState(() => loading = true);
+
+    try {
+      if (isLogin) {
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: emailController.text.trim(),
+          password: passwordController.text.trim(),
+        );
+      } else {
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: emailController.text.trim(),
+          password: passwordController.text.trim(),
+        );
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isLogin
+              ? 'Welcome back to Bloom and Root!'
+              : 'Your account has been created!'),
+          backgroundColor: plum,
+        ),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message ?? 'Authentication failed.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.account_circle,
+                  size: 75, color: plum),
+              const SizedBox(height: 14),
+              const Text(
+                'Welcome to Bloom and Root',
+                style: TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                    color: ink),
+              ),
+              const SizedBox(height: 8),
+              Text(user.email ?? ''),
+              const SizedBox(height: 22),
+              FilledButton(
+                onPressed: () => FirebaseAuth.instance.signOut(),
+                style: FilledButton.styleFrom(
+                    backgroundColor: plum),
+                child: const Text('SIGN OUT'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return ListView(
       padding: const EdgeInsets.all(22),
-      children: const [
-        Text('Your account',
-            style: TextStyle(
-                fontSize: 23, fontWeight: FontWeight.w800, color: ink)),
-        SizedBox(height: 8),
-        Text('Sign-in, order history and delivery details will be added here.',
-            style: TextStyle(color: muted, height: 1.5)),
-        SizedBox(height: 22),
-        ListTile(
-          leading: Icon(Icons.receipt_long_outlined, color: plum),
-          title: Text('My orders'),
-          subtitle: Text('View and track your purchases'),
+      children: [
+        const Icon(Icons.local_florist, size: 65, color: plum),
+        const SizedBox(height: 12),
+        Text(
+          isLogin ? 'Welcome back!' : 'Create your account',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: ink),
         ),
-        Divider(),
-        ListTile(
-          leading: Icon(Icons.location_on_outlined, color: plum),
-          title: Text('Delivery addresses'),
-          subtitle: Text('Manage your delivery details'),
+        const SizedBox(height: 8),
+        const Text(
+          'Your beauty journey begins here.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: muted),
         ),
-        Divider(),
-        ListTile(
-          leading: Icon(Icons.support_agent_outlined, color: plum),
-          title: Text('Customer support'),
-          subtitle: Text('We are here to help'),
+        const SizedBox(height: 28),
+        TextField(
+          controller: emailController,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: 'Email address',
+            prefixIcon: Icon(Icons.email_outlined),
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: passwordController,
+          obscureText: true,
+          decoration: const InputDecoration(
+            labelText: 'Password',
+            prefixIcon: Icon(Icons.lock_outline),
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 22),
+        FilledButton(
+          onPressed: loading ? null : authenticate,
+          style: FilledButton.styleFrom(
+            backgroundColor: plum,
+            padding: const EdgeInsets.all(15),
+          ),
+          child: Text(loading
+              ? 'PLEASE WAIT...'
+              : isLogin ? 'SIGN IN' : 'CREATE ACCOUNT'),
+        ),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: loading
+              ? null
+              : () => setState(() => isLogin = !isLogin),
+          child: Text(
+            isLogin
+                ? "Don't have an account? Create one"
+                : 'Already have an account? Sign in',
+            style: const TextStyle(color: plum),
+          ),
         ),
       ],
     );
