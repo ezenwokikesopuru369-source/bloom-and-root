@@ -1,6 +1,33 @@
-import 'package:flutter/material.dart';
 
-void main() => runApp(const BloomAndRootApp());
+import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: kIsWeb
+        ? const FirebaseOptions(
+            apiKey: 'AIzaSyCv7VHqqfiiK09i02xZcfA1CLzDGrj_ZM8',
+            authDomain: 'bloom-and-root-e3394.firebaseapp.com',
+            projectId: 'bloom-and-root-e3394',
+            storageBucket: 'bloom-and-root-e3394.firebasestorage.app',
+            messagingSenderId: '30636783430',
+            appId: '1:30636783430:web:6f161895350689ba67d747',
+          )
+        : const FirebaseOptions(
+            apiKey: 'AIzaSyBMhZizGpCRlGLcIVxt0HpPeU0OXpoDjog',
+            appId: '1:30636783430:android:63f7e2475c26c63f67d747',
+            messagingSenderId: '30636783430',
+            projectId: 'bloom-and-root-e3394',
+            storageBucket: 'bloom-and-root-e3394.firebasestorage.app',
+          ),
+  );
+
+  runApp(const BloomAndRootApp());
+}
+
 
 const plum = Color(0xFF68447D);
 const lavender = Color(0xFFF1EAF5);
