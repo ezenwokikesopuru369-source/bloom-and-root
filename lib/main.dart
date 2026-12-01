@@ -63,6 +63,8 @@ class BloomAndRootApp extends StatelessWidget {
 }
 
 class Product {
+
+class Product {
   final String name;
   final String category;
   final String description;
@@ -72,6 +74,27 @@ class Product {
 
   const Product(this.name, this.category, this.description, this.price,
       this.icon, this.color);
+
+  factory Product.fromFirestore(Map<String, dynamic> data) {
+    final category = (data['category'] ?? 'Skincare').toString();
+    final rawPrice = data['price'];
+    final price = rawPrice is num
+        ? rawPrice.toStringAsFixed(0)
+        : '0';
+
+    return Product(
+      (data['name'] ?? '').toString(),
+      category,
+      (data['description'] ?? '').toString(),
+      '₦$price',
+      category == 'Perfumes'
+          ? Icons.local_florist_outlined
+          : Icons.spa_outlined,
+      category == 'Perfumes'
+          ? const Color(0xFFF0DDE7)
+          : const Color(0xFFE9DDEB),
+    );
+  }
 }
 
 const products = <Product>[
@@ -107,9 +130,12 @@ class _StoreHomePageState extends State<StoreHomePage> {
   String selectedCategory = 'All';
   final List<Product> cart = [];
 
-  List<Product> get visibleProducts => products.where((p) {
-        return selectedCategory == 'All' || p.category == selectedCategory;
-      }).toList();
+  Stream<QuerySnapshot<Map<String, dynamic>>> get productStream =>
+    FirebaseFirestore.instance.collection('products').snapshots();
+
+List<Product> get visibleProducts => products.where((p) {
+  return selectedCategory == 'All' || p.category == selectedCategory;
+}).toList();
 
   void addToCart(Product product) {
     setState(() => cart.add(product));
