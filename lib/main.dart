@@ -548,7 +548,12 @@ class _AccountPageState extends State<AccountPage> {
               Text(user.email ?? ''),
               const SizedBox(height: 22),
               FilledButton(
-                onPressed: () => FirebaseAuth.instance.signOut(),
+       onPressed: () async {
+       await FirebaseAuth.instance.signOut();
+      if (mounted) {
+      setState(() {});
+  }
+},
                 style: FilledButton.styleFrom(
                     backgroundColor: plum),
                 child: const Text('SIGN OUT'),
