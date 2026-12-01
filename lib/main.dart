@@ -695,6 +695,14 @@ class AdminDashboardPage extends StatelessWidget {
                 ),
                 title: const Text('Manage Products'),
                 subtitle: const Text('Add, edit and delete products'),
+                onTap: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => const ProductManagementPage(),
+    ),
+  );
+},
               ),
             ),
             Card(
@@ -715,6 +723,153 @@ class AdminDashboardPage extends StatelessWidget {
                 ),
                 title: const Text('Payments'),
                 subtitle: const Text('Verify bank transfers'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ProductManagementPage extends StatefulWidget {
+  const ProductManagementPage({super.key});
+
+  @override
+  State<ProductManagementPage> createState() =>
+      _ProductManagementPageState();
+}
+
+class _ProductManagementPageState
+    extends State<ProductManagementPage> {
+  final nameController = TextEditingController();
+  final descriptionController = TextEditingController();
+  final priceController = TextEditingController();
+  final categoryController = TextEditingController();
+
+  bool loading = false;
+
+  Future<void> addProduct() async {
+    if (nameController.text.trim().isEmpty ||
+        priceController.text.trim().isEmpty ||
+        categoryController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill in the required fields')),
+      );
+      return;
+    }
+
+    final price = double.tryParse(priceController.text.trim());
+
+    if (price == null || price <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a valid price')),
+      );
+      return;
+    }
+
+    setState(() => loading = true);
+
+    try {
+      await FirebaseFirestore.instance.collection('products').add({
+        'name': nameController.text.trim(),
+        'description': descriptionController.text.trim(),
+        'price': price,
+        'category': categoryController.text.trim(),
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      nameController.clear();
+      descriptionController.clear();
+      priceController.clear();
+      categoryController.clear();
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Product added successfully')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not add product: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    descriptionController.dispose();
+    priceController.dispose();
+    categoryController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('MANAGE PRODUCTS'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Add New Product',
+              style: TextStyle(
+                fontSize: 23,
+                fontWeight: FontWeight.bold,
+                color: plum,
+              ),
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(
+                labelText: 'Product Name',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: descriptionController,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'Product Description',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: priceController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Price',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: categoryController,
+              decoration: const InputDecoration(
+                labelText: 'Category (Skincare or Perfume)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: loading ? null : addProduct,
+                child: Text(
+                  loading ? 'ADDING...' : 'ADD PRODUCT',
+                ),
               ),
             ),
           ],
