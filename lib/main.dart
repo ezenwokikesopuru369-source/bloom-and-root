@@ -97,26 +97,6 @@ class Product {
   }
 }
 
-const products = <Product>[
-  Product('Velvet Glow Serum', 'Skincare',
-      'A lightweight daily serum for a fresh, dewy-looking finish.',
-      '₦12,500', Icons.water_drop_outlined, Color(0xFFE9DDEB)),
-  Product('Botanical Face Cream', 'Skincare',
-      'A rich-feeling moisturiser for your everyday skincare routine.',
-      '₦9,800', Icons.spa_outlined, Color(0xFFE8E5D7)),
-  Product('Petal Mist Perfume', 'Perfumes',
-      'A soft floral-inspired fragrance for everyday moments.',
-      '₦18,000', Icons.local_florist_outlined, Color(0xFFF0DDE7)),
-  Product('Amber Bloom Eau de Parfum', 'Perfumes',
-      'A warm, elegant fragrance with a memorable presence.',
-      '₦25,000', Icons.auto_awesome_outlined, Color(0xFFEDE0D1)),
-  Product('Gentle Cloud Cleanser', 'Skincare',
-      'A gentle-feeling cleanser to begin your daily routine.',
-      '₦7,500', Icons.bubble_chart_outlined, Color(0xFFDDE8E5)),
-  Product('Rosewood Body Mist', 'Perfumes',
-      'A light fragrance mist for a little everyday refresh.',
-      '₦11,000', Icons.spa, Color(0xFFEADFEA)),
-];
 
 class StoreHomePage extends StatefulWidget {
   const StoreHomePage({super.key});
@@ -132,10 +112,6 @@ class _StoreHomePageState extends State<StoreHomePage> {
 
   Stream<QuerySnapshot<Map<String, dynamic>>> get productStream =>
     FirebaseFirestore.instance.collection('products').snapshots();
-
-List<Product> get visibleProducts => products.where((p) {
-  return selectedCategory == 'All' || p.category == selectedCategory;
-}).toList();
 
   void addToCart(Product product) {
     setState(() => cart.add(product));
