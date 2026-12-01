@@ -257,8 +257,24 @@ class _StoreHomePageState extends State<StoreHomePage> {
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 9,
-                  runSpacing: 8,
-                  children: ['All', 'Skincare', 'Perfumes'].map((category) {
+                  runSpacing: 8,  children:
+[
+  'All',
+  'Serums',
+  'Face Creams',
+  'Face Scrubs',
+  'Face Cleansers',
+  'Body Creams',
+  'Body Treatments',
+  'Body Scrubs',
+  'Body Wash',
+  'Body Sprays',
+  'Roll-ons',
+  'Deodorants',
+  'Hair Treatments',
+  'Hair Creams',
+  'Perfumes',
+].map((category) {
                     final active = selectedCategory == category;
                     return ChoiceChip(
                       label: Text(category),
@@ -892,13 +908,41 @@ class _ProductManagementPageState
               ),
             ),
             const SizedBox(height: 14),
-            TextField(
-              controller: categoryController,
-              decoration: const InputDecoration(
-                labelText: 'Category (Skincare or Perfume)',
-                border: OutlineInputBorder(),
-              ),
-            ),
+            DropdownButtonFormField<String>(
+  value: categoryController.text.isEmpty
+      ? null
+      : categoryController.text,
+  decoration: const InputDecoration(
+    labelText: 'Select Product Category',
+    border: OutlineInputBorder(),
+  ),
+  items: const [
+    'Serums',
+    'Face Creams',
+    'Face Scrubs',
+    'Face Cleansers',
+    'Body Creams',
+    'Body Treatments',
+    'Body Scrubs',
+    'Body Wash',
+    'Body Sprays',
+    'Roll-ons',
+    'Deodorants',
+    'Hair Treatments',
+    'Hair Creams',
+    'Perfumes',
+  ].map((category) {
+    return DropdownMenuItem(
+      value: category,
+      child: Text(category),
+    );
+  }).toList(),
+  onChanged: (value) {
+    if (value != null) {
+      categoryController.text = value;
+    }
+  },
+),
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
