@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 Future<void> main() async {
@@ -546,6 +547,26 @@ class _AccountPageState extends State<AccountPage> {
               ),
               const SizedBox(height: 8),
               Text(user.email ?? ''),
+              
+if (user.uid == 'FLw3CYHQ0nRq3JCoczcl8XVpAG03') ...[
+  const SizedBox(height: 18),
+  FilledButton.icon(
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const AdminDashboardPage(),
+        ),
+      );
+    },
+    icon: const Icon(Icons.admin_panel_settings),
+    label: const Text('ADMIN DASHBOARD'),
+    style: FilledButton.styleFrom(
+      backgroundColor: plum,
+    ),
+  ),
+],
+              
               const SizedBox(height: 22),
               FilledButton(
        onPressed: () async {
@@ -627,6 +648,78 @@ class _AccountPageState extends State<AccountPage> {
           ),
         ),
       ],
+    );
+  }
+}
+
+
+class AdminDashboardPage extends StatelessWidget {
+  const AdminDashboardPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'BLOOM&ROOT ADMIN',
+          style: TextStyle(
+            color: plum,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Welcome, Admin!',
+              style: TextStyle(
+                fontSize: 25,
+                fontWeight: FontWeight.bold,
+                color: ink,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Manage your Bloom and Root store.',
+              style: TextStyle(color: muted),
+            ),
+            const SizedBox(height: 25),
+            Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.inventory_2_outlined,
+                  color: plum,
+                ),
+                title: const Text('Manage Products'),
+                subtitle: const Text('Add, edit and delete products'),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.shopping_bag_outlined,
+                  color: plum,
+                ),
+                title: const Text('Manage Orders'),
+                subtitle: const Text('View customer orders'),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.payments_outlined,
+                  color: plum,
+                ),
+                title: const Text('Payments'),
+                subtitle: const Text('Verify bank transfers'),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
