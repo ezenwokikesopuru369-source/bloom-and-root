@@ -63,8 +63,6 @@ class BloomAndRootApp extends StatelessWidget {
 }
 
 class Product {
-
-class Product {
   final String name;
   final String category;
   final String description;
