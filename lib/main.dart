@@ -301,35 +301,72 @@ List<Product> get visibleProducts => products.where((p) {
                   }).toList(),
                 ),
                 const SizedBox(height: 22),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Customer favourites',
-                        style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                            color: ink)),
-                    Text('${visibleProducts.length} items',
-                        style: const TextStyle(color: muted, fontSize: 12)),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: visibleProducts.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 14,
-                    childAspectRatio: wide ? .78 : .68,
-                  ),
-                  itemBuilder: (context, index) {
-                    final product = visibleProducts[index];
-                    return ProductCard(
-                        product: product, onAdd: () => addToCart(product));
-                  },
-                ),
+                
+StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+  stream: productStream,
+  builder: (context, snapshot) {
+    if (snapshot.hasError) {
+      return const Text('Could not load products.');
+    }
+
+    if (snapshot.connectionState == ConnectionState.waiting) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final firestoreProducts = snapshot.data!.docs
+        .map((doc) => Product.fromFirestore(doc.data()))
+        .where((p) =>
+            selectedCategory == 'All' ||
+            p.category == selectedCategory)
+        .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Customer favourites',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: ink,
+              ),
+            ),
+            Text(
+              '${firestoreProducts.length} items',
+              style: const TextStyle(color: muted, fontSize: 12),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (firestoreProducts.isEmpty)
+          const Center(child: Text('No products available yet.'))
+        else
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: firestoreProducts.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 14,
+              childAspectRatio: wide ? .78 : .68,
+            ),
+            itemBuilder: (context, index) {
+              final product = firestoreProducts[index];
+              return ProductCard(
+                product: product,
+                onAdd: () => addToCart(product),
+              );
+            },
+          ),
+      ],
+    );
+  },
+),
+
                 const SizedBox(height: 22),
                 const Center(
                   child: Text('Bloom naturally. Glow beautifully.',
