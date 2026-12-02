@@ -24,3 +24,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/file_000000005cdc8207942e36a078dac074.png"
+  min_sdk_android: 21
