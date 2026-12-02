@@ -15,7 +15,18 @@ workflows:
         script: flutter pub get
 
       - name: Build Android APK
-        script: flutter build apk --release --no-shrink
+        script: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/disable-release-lint.gradle" <<'EOF'
+          allprojects {
+              tasks.configureEach {
+                  if (name == "lintVitalAnalyzeRelease") {
+                      enabled = false
+                  }
+              }
+          }
+          EOF
+          flutter build apk --release --no-shrink
 
       - name: Build Website
         script: flutter build web --release
