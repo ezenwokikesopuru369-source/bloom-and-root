@@ -13,6 +13,8 @@ workflows:
 
       - name: Get Flutter packages
         script: flutter pub get
+      - name: Generate App Icon
+        script: dart run flutter_launcher_icons
 
       - name: Build Android APK
         script: |
