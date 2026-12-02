@@ -7,7 +7,6 @@ workflows:
 
     environment:
       flutter: stable
-
     scripts:
       - name: Generate Android and Web folders
         script: flutter create . --platforms=android,web
@@ -16,12 +15,11 @@ workflows:
         script: flutter pub get
 
       - name: Build Android APK
-          script: flutter build apk --release --no-shrink
+        script: flutter build apk --release --no-shrink
 
       - name: Build Website
         script: flutter build web --release
-
+      
     artifacts:
       - build/app/outputs/flutter-apk/*.apk
       - build/web/**
-      
