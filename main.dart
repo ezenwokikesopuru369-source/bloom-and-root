@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 void main() => runApp(const BloomAndRootApp());
 
-const plum = Color(0xFF4B245F);
-const lavender = Color(0xFFE5D7EB);
+const plum = Color(0xFF351044);
+const lavender = Color(0xFFC3A6D0);
 const ink = Color(0xFF302638);
 const muted = Color(0xFF827887);
 const cream = Color(0xFFFCFAF8);
