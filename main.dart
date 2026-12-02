@@ -185,7 +185,7 @@ class _StoreHomePageState extends State<StoreHomePage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: const [
-                            Text('A little beauty,\\na little nature.',
+                            Text('A little beauty,\na little nature.',
                                 style: TextStyle(
                                     color: ink,
                                     fontSize: 25,
