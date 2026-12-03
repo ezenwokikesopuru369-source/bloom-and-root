@@ -185,7 +185,11 @@ class Product {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(24),
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFE9DDEE), Color(0xFFF8F0F3)],
+                    colors: [
+  Color(0xFF3B174D),
+  Color(0xFF68447D),
+  Color(0xFF9A7548),
+],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -196,19 +200,37 @@ class Product {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: const [
-                            Text('A little beauty,\\na little nature.',
+                            Text('🎄 Celebrate Beauty This Christmas! ✨',
                                 style: TextStyle(
-                                    color: ink,
+                                    color: Colors.white,
                                     fontSize: 25,
                                     height: 1.15,
                                     fontWeight: FontWeight.w800)),
                             SizedBox(height: 10),
                             Text(
-                              'Thoughtful skincare and beautiful scents for your everyday ritual.',
+                              'Celebrate the season with beautiful skincare, luxury perfumes and special Christmas offers!',
                               style: TextStyle(
-                                  color: Color(0xFF65596A), height: 1.4),
+                                  color: Color(0xFFF8F1FA), height: 1.4),
                             ),
                             SizedBox(height: 14),
+                                 Container(
+  padding: const EdgeInsets.symmetric(
+      horizontal: 12, vertical: 7),
+  decoration: BoxDecoration(
+    color: const Color(0xFFFFD700),
+    borderRadius: BorderRadius.circular(20),
+  ),
+  child: const Text(
+    '🎁 CHRISTMAS SALE • SPECIAL OFFERS',
+    style: TextStyle(
+      color: Color(0xFFFFD700),
+      fontSize: 10,
+      fontWeight: FontWeight.w800,
+      letterSpacing: .5,
+    ),
+  ),
+),
+const SizedBox(height: 14),
                             Text('DISCOVER YOUR RITUAL  →',
                                 style: TextStyle(
                                     color: plum,
@@ -341,7 +363,7 @@ StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
 
                 const SizedBox(height: 22),
                 const Center(
-                  child: Text('Bloom naturally. Glow beautifully.',
+                  child: Text('Glow Bright. Bloom Beautifully This Christmas! ✨',
                       style: TextStyle(
                           color: muted,
                           fontStyle: FontStyle.italic,
