@@ -612,7 +612,7 @@ class _AccountPageState extends State<AccountPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.message ?? 'Authentication failed.'),
+          content: Text('Error: ${e.code} - ${e.message ?? 'Authentication failed.'}'),
         ),
       );
     } finally {
