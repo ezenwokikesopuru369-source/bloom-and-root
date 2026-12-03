@@ -34,15 +34,24 @@ class BloomAndRootApp extends StatelessWidget {
 }
 
 class Product {
+class Product {
   final String name;
   final String category;
   final String description;
   final String price;
   final IconData icon;
   final Color color;
+  final String imageUrl;
 
-  const Product(this.name, this.category, this.description, this.price,
-      this.icon, this.color);
+  const Product(
+    this.name,
+    this.category,
+    this.description,
+    this.price,
+    this.icon,
+    this.color, {
+    this.imageUrl = '',
+  });
 }
 
 const products = <Product>[
@@ -314,7 +323,25 @@ class ProductCard extends StatelessWidget {
             child: Container(
               width: double.infinity,
               color: product.color,
-              child: Icon(product.icon, size: 62, color: plum.withOpacity(.8)),
+child: product.imageUrl.isNotEmpty
+    ? Image.network(
+        product.imageUrl,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return Icon(
+            product.icon,
+            size: 62,
+            color: plum.withOpacity(.8),
+          );
+        },
+      )
+    : Icon(
+        product.icon,
+        size: 62,
+        color: plum.withOpacity(.8),
+      ),
             ),
           ),
           Padding(
