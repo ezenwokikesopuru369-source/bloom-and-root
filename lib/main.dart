@@ -69,9 +69,17 @@ class Product {
   final String price;
   final IconData icon;
   final Color color;
+  final String imageUrl;
 
-  const Product(this.name, this.category, this.description, this.price,
-      this.icon, this.color);
+  const Product(
+    this.name,
+    this.category,
+    this.description,
+    this.price,
+    this.icon,
+    this.color,
+    this.imageUrl,
+  );
 
   factory Product.fromFirestore(Map<String, dynamic> data) {
     final category = (data['category'] ?? 'Skincare').toString();
@@ -91,36 +99,10 @@ class Product {
       category == 'Perfumes'
           ? const Color(0xFFF0DDE7)
           : const Color(0xFFE9DDEB),
+      (data['imageUrl'] ?? '').toString(),
     );
   }
 }
-
-
-class StoreHomePage extends StatefulWidget {
-  const StoreHomePage({super.key});
-
-  @override
-  State<StoreHomePage> createState() => _StoreHomePageState();
-}
-
-class _StoreHomePageState extends State<StoreHomePage> {
-  int selectedTab = 0;
-  String selectedCategory = 'All';
-  final List<Product> cart = [];
-
-  Stream<QuerySnapshot<Map<String, dynamic>>> get productStream =>
-    FirebaseFirestore.instance.collection('products').snapshots();
-
-  void addToCart(Product product) {
-    setState(() => cart.add(product));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${product.name} added to your bag'),
-        backgroundColor: plum,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -396,7 +378,25 @@ class ProductCard extends StatelessWidget {
             child: Container(
               width: double.infinity,
               color: product.color,
-              child: Icon(product.icon, size: 62, color: plum.withOpacity(.8)),
+              child: product.imageUrl.isNotEmpty
+    ? Image.network(
+        product.imageUrl,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return Icon(
+            product.icon,
+            size: 62,
+            color: plum.withOpacity(.8),
+          );
+        },
+      )
+    : Icon(
+        product.icon,
+        size: 62,
+        color: plum.withOpacity(.8),
+      ),
             ),
           ),
           Padding(
@@ -799,6 +799,7 @@ class _ProductManagementPageState
   final descriptionController = TextEditingController();
   final priceController = TextEditingController();
   final categoryController = TextEditingController();
+  final imageUrlController = TextEditingController();
 
   bool loading = false;
 
@@ -829,6 +830,7 @@ class _ProductManagementPageState
         'description': descriptionController.text.trim(),
         'price': price,
         'category': categoryController.text.trim(),
+        'imageUrl': imageUrlController.text.trim(),
         'createdAt': FieldValue.serverTimestamp(),
       });
 
@@ -836,6 +838,7 @@ class _ProductManagementPageState
       descriptionController.clear();
       priceController.clear();
       categoryController.clear();
+      imageUrlController.clear();
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -859,6 +862,7 @@ class _ProductManagementPageState
     descriptionController.dispose();
     priceController.dispose();
     categoryController.dispose();
+    imageUrlController.dispose();
     super.dispose();
   }
 
@@ -899,15 +903,26 @@ class _ProductManagementPageState
               ),
             ),
             const SizedBox(height: 14),
-            TextField(
-              controller: priceController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Price',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 14),
+TextField(
+  controller: priceController,
+  keyboardType: TextInputType.number,
+  decoration: const InputDecoration(
+    labelText: 'Price',
+    border: OutlineInputBorder(),
+  ),
+),
+const SizedBox(height: 14),
+TextField(
+   controller: imageUrlController,
+   keyboardType: TextInputType.url,
+   decoration: const InputDecoration(
+   labelText: 'Product Image URL',
+   hintText: 'Paste your Cloudinary image link',
+   border: OutlineInputBorder(),
+    prefixIcon: Icon(Icons.image_outlined),
+  ),
+),
+const SizedBox(height: 14),
             DropdownButtonFormField<String>(
   value: categoryController.text.isEmpty
       ? null
