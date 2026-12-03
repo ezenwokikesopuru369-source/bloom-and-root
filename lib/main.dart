@@ -103,6 +103,34 @@ class Product {
     );
   }
 }
+class StoreHomePage extends StatefulWidget {
+  const StoreHomePage({super.key});
+
+  @override
+  State<StoreHomePage> createState() => _StoreHomePageState();
+}
+
+class _StoreHomePageState extends State<StoreHomePage> {
+  int selectedTab = 0;
+  String selectedCategory = 'All';
+
+  final List<Product> cart = [];
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> get productStream =>
+      FirebaseFirestore.instance.collection('products').snapshots();
+
+  void addToCart(Product product) {
+    setState(() {
+      cart.add(product);
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${product.name} added to your bag'),
+        backgroundColor: plum,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +227,7 @@ class Product {
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
+                          children: [
                             Text('🎄 Celebrate Beauty This Christmas! ✨',
                                 style: TextStyle(
                                     color: Colors.white,
@@ -223,7 +251,7 @@ class Product {
   child: const Text(
     '🎁 CHRISTMAS SALE • SPECIAL OFFERS',
     style: TextStyle(
-      color: Color(0xFFFFD700),
+      color: Color(0xFF68447D),
       fontSize: 10,
       fontWeight: FontWeight.w800,
       letterSpacing: .5,
