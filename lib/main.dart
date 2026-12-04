@@ -622,35 +622,8 @@ class _AccountPageState extends State<AccountPage> {
       if (mounted) setState(() => loading = false);
     }
   }
-Future<void> correctAdminEmail() async {
-  try {
-    final user = FirebaseAuth.instance.currentUser;
-
-    if (user == null) return;
-
-    await user.verifyBeforeUpdateEmail(
-      'bloomandroot0@gmail.com',
-    );
-
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Verification email sent! Check your Gmail inbox.',
-        ),
-      ),
-    );
-  } on FirebaseAuthException catch (e) {
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(e.message ?? e.code)),
-    );
-  }
-}
   
-  @override
+ @override
   void dispose() {
     emailController.dispose();
     passwordController.dispose();
