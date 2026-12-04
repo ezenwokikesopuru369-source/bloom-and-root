@@ -1179,6 +1179,68 @@ class _CheckoutPageState extends State<CheckoutPage> {
       return total + price;
     });
   }
+  Future<void> placeOrder() async {
+  final user = FirebaseAuth.instance.currentUser;
+
+  if (user == null) return;
+
+  if (nameController.text.trim().isEmpty ||
+      phoneController.text.trim().isEmpty ||
+      addressController.text.trim().isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Please complete all delivery details.'),
+      ),
+    );
+    return;
+  }
+
+  if (widget.cart.isEmpty) return;
+
+  setState(() => loading = true);
+
+  try {
+    await FirebaseFirestore.instance.collection('orders').add({
+      'customerUid': user.uid,
+      'customerEmail': user.email ?? '',
+      'customerName': nameController.text.trim(),
+      'phone': phoneController.text.trim(),
+      'address': addressController.text.trim(),
+      'items': widget.cart.map((product) {
+        return {
+          'name': product.name,
+          'category': product.category,
+          'price': product.price,
+          'imageUrl': product.imageUrl,
+        };
+      }).toList(),
+      'total': orderTotal,
+      'status': 'Pending Payment',
+      'paymentStatus': 'Pending',
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Your order has been placed successfully!'),
+      ),
+    );
+
+    Navigator.pop(context);
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Order error: $e')),
+    );
+  } finally {
+    if (mounted) {
+      setState(() => loading = false);
+    }
+  }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1302,13 +1364,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
           const SizedBox(height: 25),
 
           FilledButton(
-            onPressed: () {},
-            style: FilledButton.styleFrom(
-              backgroundColor: plum,
-              minimumSize: const Size(double.infinity, 52),
-            ),
-            child: const Text('PLACE ORDER'),
-          ),
+  onPressed: loading ? null : placeOrder,
+  style: FilledButton.styleFrom(
+    backgroundColor: plum,
+    minimumSize: const Size(double.infinity, 52),
+  ),
+  child: Text(
+    loading ? 'PLACING ORDER...' : 'PLACE ORDER',
+  ),
+),
         ],
       ),
     );
