@@ -549,20 +549,33 @@ class CartPage extends StatelessWidget {
                   ),
                 ),
               )),
-          const SizedBox(height: 18),
-          const Text(
-            'Checkout and bank transfer will be connected in a later step.',
-            style: TextStyle(color: muted, height: 1.4),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                  content: Text('Checkout will be enabled after setup.')),
-            ),
-            style: FilledButton.styleFrom(backgroundColor: plum),
-            child: const Text('CONTINUE TO CHECKOUT'),
-          ),
+const SizedBox(height: 18),
+FilledButton(
+  onPressed: () {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please sign in before checkout.'),
+        ),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CheckoutPage(cart: cart),
+      ),
+    );
+  },
+  style: FilledButton.styleFrom(
+    backgroundColor: plum,
+    minimumSize: const Size(double.infinity, 52),
+  ),
+  child: const Text('CONTINUE TO CHECKOUT'),
+),
         ],
       ],
     );
