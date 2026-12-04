@@ -1065,14 +1065,25 @@ TextField(
   ),
 ),
 const SizedBox(height: 14),
-TextField(
-   controller: imageUrlController,
-   keyboardType: TextInputType.url,
-   decoration: const InputDecoration(
-   labelText: 'Product Image URL',
-   hintText: 'Paste your Cloudinary image link',
-   border: OutlineInputBorder(),
-    prefixIcon: Icon(Icons.image_outlined),
+
+const SizedBox(height: 14),
+OutlinedButton.icon(
+  onPressed: uploadingImage ? null : pickAndUploadImage,
+  icon: uploadingImage
+      ? const SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        )
+      : const Icon(Icons.photo_library_outlined),
+  label: Text(
+    uploadingImage
+        ? 'Uploading Image...'
+        : 'Choose Image from Gallery',
+  ),
+  style: OutlinedButton.styleFrom(
+    foregroundColor: plum,
+    minimumSize: const Size(double.infinity, 52),
   ),
 ),
 const SizedBox(height: 14),
