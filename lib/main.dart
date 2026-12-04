@@ -1378,3 +1378,189 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 }
+
+class ManageOrdersPage extends StatelessWidget {
+  const ManageOrdersPage({super.key});
+
+  Future<void> updateOrder(
+    String orderId,
+    String status,
+  ) async {
+    final updates = <String, dynamic>{
+      'status': status,
+    };
+
+    if (status == 'Processing') {
+      updates['paymentStatus'] = 'Confirmed';
+    }
+
+    await FirebaseFirestore.instance
+        .collection('orders')
+        .doc(orderId)
+        .update(updates);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Manage Orders'),
+      ),
+      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+        stream: FirebaseFirestore.instance
+            .collection('orders')
+            .orderBy('createdAt', descending: true)
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text('Could not load orders.'),
+            );
+          }
+
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          final orders = snapshot.data?.docs ?? [];
+
+          if (orders.isEmpty) {
+            return const Center(
+              child: Text('No customer orders yet.'),
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: orders.length,
+            itemBuilder: (context, index) {
+              final order = orders[index].data();
+              final orderId = orders[index].id;
+              final items = order['items'] as List? ?? [];
+
+              return Card(
+                margin: const EdgeInsets.only(bottom: 16),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        order['customerName'] ?? 'Customer',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: plum,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      Text('Email: ${order['customerEmail'] ?? ''}'),
+                      Text('Phone: ${order['phone'] ?? ''}'),
+                      Text('Address: ${order['address'] ?? ''}'),
+
+                      const Divider(height: 24),
+
+                      const Text(
+                        'Ordered Products',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      ...items.map((item) {
+                        final product =
+                            Map<String, dynamic>.from(item as Map);
+
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(product['name'] ?? ''),
+                          subtitle: Text(product['category'] ?? ''),
+                          trailing: Text(product['price'] ?? ''),
+                        );
+                      }),
+
+                      const Divider(height: 24),
+
+                      Text(
+                        'Total: ₦${order['total'] ?? 0}',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: plum,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      Text(
+                        'Payment: ${order['paymentStatus'] ?? 'Pending'}',
+                      ),
+
+                      Text(
+                        'Order Status: ${order['status'] ?? 'Pending Payment'}',
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: PopupMenuButton<String>(
+                          onSelected: (status) async {
+                            try {
+                              await updateOrder(orderId, status);
+
+                              if (!context.mounted) return;
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Order updated successfully.'),
+                                ),
+                              );
+                            } catch (e) {
+                              if (!context.mounted) return;
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Update failed: $e'),
+                                ),
+                              );
+                            }
+                          },
+                          itemBuilder: (context) => const [
+                            PopupMenuItem(
+                              value: 'Processing',
+                              child: Text('Confirm Payment / Process'),
+                            ),
+                            PopupMenuItem(
+                              value: 'Shipped',
+                              child: Text('Mark as Shipped'),
+                            ),
+                            PopupMenuItem(
+                              value: 'Delivered',
+                              child: Text('Mark as Delivered'),
+                            ),
+                            PopupMenuItem(
+                              value: 'Cancelled',
+                              child: Text('Cancel Order'),
+                            ),
+                          ],
+                          child: const Chip(
+                            label: Text('UPDATE ORDER STATUS'),
+                            avatar: Icon(Icons.edit_outlined),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
