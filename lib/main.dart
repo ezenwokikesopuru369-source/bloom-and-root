@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
@@ -891,6 +892,7 @@ class _ProductManagementPageState
 
   bool loading = false;
   bool uploadingImage = false;
+  Uint8List? selectedImageBytes;
 
 Future<void> pickAndUploadImage() async {
   try {
