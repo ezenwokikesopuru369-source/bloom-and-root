@@ -666,6 +666,23 @@ class _AccountPageState extends State<AccountPage> {
               ),
               const SizedBox(height: 8),
               Text(user.email ?? ''),
+              const SizedBox(height: 18),
+
+FilledButton.icon(
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const MyOrdersPage(),
+      ),
+    );
+  },
+  icon: const Icon(Icons.receipt_long),
+  label: const Text('MY ORDERS'),
+  style: FilledButton.styleFrom(
+    backgroundColor: plum,
+  ),
+),
               
 if (user.uid == 'FLw3CYHQ0nRq3JCoczcl8XVpAG03') ...[
   const SizedBox(height: 18),
