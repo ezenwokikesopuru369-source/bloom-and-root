@@ -908,6 +908,9 @@ Future<void> pickAndUploadImage() async {
     setState(() => uploadingImage = true);
 
     final bytes = await pickedImage.readAsBytes();
+    setState(() {
+  selectedImageBytes = bytes;
+});
 
     final request = http.MultipartRequest(
       'POST',
