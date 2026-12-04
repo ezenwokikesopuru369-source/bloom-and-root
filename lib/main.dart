@@ -700,15 +700,6 @@ if (user.uid == 'FLw3CYHQ0nRq3JCoczcl8XVpAG03') ...[
   ),
 ],
 
-  const SizedBox(height: 12),
-OutlinedButton.icon(
-  onPressed: correctAdminEmail,
-  icon: const Icon(Icons.email_outlined),
-  label: const Text('CORRECT ADMIN EMAIL'),
-  style: OutlinedButton.styleFrom(
-    foregroundColor: plum,
-  ),
-),
               const SizedBox(height: 22),
               FilledButton(
        onPressed: () async {
