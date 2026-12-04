@@ -961,6 +961,7 @@ Future<void> pickAndUploadImage() async {
       priceController.clear();
       categoryController.clear();
       imageUrlController.clear();
+      selectedImageBytes = null;
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
