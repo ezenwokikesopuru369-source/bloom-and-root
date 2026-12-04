@@ -1581,3 +1581,134 @@ class ManageOrdersPage extends StatelessWidget {
     );
   }
 }
+
+class MyOrdersPage extends StatelessWidget {
+  const MyOrdersPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      return const Scaffold(
+        body: Center(
+          child: Text('Please sign in to view your orders.'),
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Orders'),
+      ),
+      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+        stream: FirebaseFirestore.instance
+            .collection('orders')
+            .where('customerUid', isEqualTo: user.uid)
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text('Could not load your orders.'),
+            );
+          }
+
+          if (snapshot.connectionState ==
+              ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          final orders = snapshot.data?.docs ?? [];
+
+          if (orders.isEmpty) {
+            return const Center(
+              child: Text('You have not placed any orders yet.'),
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: orders.length,
+            itemBuilder: (context, index) {
+              final order = orders[index].data();
+              final items = order['items'] as List? ?? [];
+
+              return Card(
+                margin: const EdgeInsets.only(bottom: 16),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'ORDER DETAILS',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: plum,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      ...items.map((item) {
+                        final product =
+                            Map<String, dynamic>.from(item as Map);
+
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            product['name'] ?? '',
+                          ),
+                          subtitle: Text(
+                            product['category'] ?? '',
+                          ),
+                          trailing: Text(
+                            product['price'] ?? '',
+                          ),
+                        );
+                      }),
+
+                      const Divider(),
+
+                      Text(
+                        'Total: ₦${order['total'] ?? 0}',
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: plum,
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      Text(
+                        'Payment Status: ${order['paymentStatus'] ?? 'Pending'}',
+                      ),
+
+                      const SizedBox(height: 6),
+
+                      Text(
+                        'Order Status: ${order['status'] ?? 'Pending Payment'}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      Text(
+                        'Delivery Address: ${order['address'] ?? ''}',
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
