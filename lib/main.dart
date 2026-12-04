@@ -1069,8 +1069,7 @@ TextField(
     border: OutlineInputBorder(),
   ),
 ),
-const SizedBox(height: 14),
-
+            
 const SizedBox(height: 14),
 OutlinedButton.icon(
   onPressed: uploadingImage ? null : pickAndUploadImage,
@@ -1091,6 +1090,20 @@ OutlinedButton.icon(
     minimumSize: const Size(double.infinity, 52),
   ),
 ),
+
+if (selectedImageBytes != null) ...[
+  const SizedBox(height: 14),
+  ClipRRect(
+    borderRadius: BorderRadius.circular(16),
+    child: Image.memory(
+      selectedImageBytes!,
+      height: 190,
+      width: double.infinity,
+      fit: BoxFit.contain,
+    ),
+  ),
+],
+
 const SizedBox(height: 14),
             DropdownButtonFormField<String>(
   value: categoryController.text.isEmpty
