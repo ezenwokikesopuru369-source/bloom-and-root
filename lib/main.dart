@@ -635,6 +635,44 @@ class _AccountPageState extends State<AccountPage> {
       if (mounted) setState(() => loading = false);
     }
   }
+
+  Future<void> resetPassword() async {
+  final email = emailController.text.trim();
+
+  if (email.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Please enter your email address first.'),
+      ),
+    );
+    return;
+  }
+
+  try {
+    await FirebaseAuth.instance.sendPasswordResetEmail(
+      email: email,
+    );
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Password reset link sent! Please check your email.',
+        ),
+        backgroundColor: plum,
+      ),
+    );
+  } on FirebaseAuthException catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Error: ${e.message ?? e.code}'),
+      ),
+    );
+  }
+  }
   
  @override
   void dispose() {
@@ -760,7 +798,22 @@ if (user.uid == 'FLw3CYHQ0nRq3JCoczcl8XVpAG03') ...[
             border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 22),
+        if (isLogin) ...[
+  Align(
+    alignment: Alignment.centerRight,
+    child: TextButton(
+      onPressed: loading ? null : resetPassword,
+      child: const Text(
+        'Forgot Password?',
+        style: TextStyle(
+          color: plum,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ),
+  ),
+],
+const SizedBox(height: 12),
         FilledButton(
           onPressed: loading ? null : authenticate,
           style: FilledButton.styleFrom(
