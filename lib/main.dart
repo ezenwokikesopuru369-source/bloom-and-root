@@ -823,8 +823,8 @@ class AdminDashboardPage extends StatelessWidget {
   );
 },
               ),
-            )
-Card(
+            ),
+            Card(
   child: ListTile(
     leading: const Icon(
       Icons.shopping_bag_outlined,
