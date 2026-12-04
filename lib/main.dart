@@ -619,7 +619,34 @@ class _AccountPageState extends State<AccountPage> {
       if (mounted) setState(() => loading = false);
     }
   }
+Future<void> correctAdminEmail() async {
+  try {
+    final user = FirebaseAuth.instance.currentUser;
 
+    if (user == null) return;
+
+    await user.verifyBeforeUpdateEmail(
+      'bloomandroot0@gmail.com',
+    );
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Verification email sent! Check your Gmail inbox.',
+        ),
+      ),
+    );
+  } on FirebaseAuthException catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(e.message ?? e.code)),
+    );
+  }
+}
+  
   @override
   void dispose() {
     emailController.dispose();
@@ -669,7 +696,16 @@ if (user.uid == 'FLw3CYHQ0nRq3JCoczcl8XVpAG03') ...[
     ),
   ),
 ],
-              
+
+  const SizedBox(height: 12),
+OutlinedButton.icon(
+  onPressed: correctAdminEmail,
+  icon: const Icon(Icons.email_outlined),
+  label: const Text('CORRECT ADMIN EMAIL'),
+  style: OutlinedButton.styleFrom(
+    foregroundColor: plum,
+  ),
+),
               const SizedBox(height: 22),
               FilledButton(
        onPressed: () async {
