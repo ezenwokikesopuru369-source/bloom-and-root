@@ -1143,3 +1143,174 @@ const SizedBox(height: 14),
     );
   }
 }
+class CheckoutPage extends StatefulWidget {
+  final List<Product> cart;
+
+  const CheckoutPage({super.key, required this.cart});
+
+  @override
+  State<CheckoutPage> createState() => _CheckoutPageState();
+}
+
+class _CheckoutPageState extends State<CheckoutPage> {
+  final nameController = TextEditingController();
+  final phoneController = TextEditingController();
+  final addressController = TextEditingController();
+
+  bool loading = false;
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    addressController.dispose();
+    super.dispose();
+  }
+
+  double get orderTotal {
+    return widget.cart.fold(0, (total, product) {
+      final price = double.tryParse(
+        product.price
+            .replaceAll('₦', '')
+            .replaceAll(',', '')
+            .trim(),
+      ) ?? 0;
+
+      return total + price;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Checkout'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text(
+            'Delivery Details',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: ink,
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          TextField(
+            controller: nameController,
+            decoration: const InputDecoration(
+              labelText: 'Full Name',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          TextField(
+            controller: phoneController,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(
+              labelText: 'Phone Number',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          TextField(
+            controller: addressController,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Delivery Address',
+              border: OutlineInputBorder(),
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          const Text(
+            'Order Summary',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: ink,
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          ...widget.cart.map(
+            (product) => ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(product.name),
+              subtitle: Text(product.price),
+            ),
+          ),
+
+          const Divider(),
+
+          Text(
+            'Total: ₦${orderTotal.toStringAsFixed(0)}',
+            style: const TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+              color: plum,
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          const Text(
+            'Bank Transfer Payment',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: ink,
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text('Bank: OPay'),
+                  SizedBox(height: 8),
+                  Text(
+                    'Account Name: BATHOLOMEW SOPURUCHI ezenwokike',
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Account Number: 611 859 2326',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          const Text(
+            'Transfer the exact order amount to the account above. '
+            'Your order will be saved as pending payment for verification.',
+            style: TextStyle(color: muted, height: 1.5),
+          ),
+
+          const SizedBox(height: 25),
+
+          FilledButton(
+            onPressed: () {},
+            style: FilledButton.styleFrom(
+              backgroundColor: plum,
+              minimumSize: const Size(double.infinity, 52),
+            ),
+            child: const Text('PLACE ORDER'),
+          ),
+        ],
+      ),
+    );
+  }
+}
