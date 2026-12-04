@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
@@ -889,6 +890,71 @@ class _ProductManagementPageState
   final imageUrlController = TextEditingController();
 
   bool loading = false;
+  bool uploadingImage = false;
+
+Future<void> pickAndUploadImage() async {
+  try {
+    final picker = ImagePicker();
+
+    final XFile? pickedImage = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
+
+    if (pickedImage == null) return;
+
+    setState(() => uploadingImage = true);
+
+    final bytes = await pickedImage.readAsBytes();
+
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse(
+        'https://api.cloudinary.com/v1_1/lan7gfib/image/upload',
+      ),
+    );
+
+    request.fields['upload_preset'] = 'bloom_root_upload';
+    request.fields['folder'] = 'bloom-and-root-products';
+
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'file',
+        bytes,
+        filename: pickedImage.name,
+      ),
+    );
+
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      setState(() {
+        imageUrlController.text = data['secure_url'];
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Product image uploaded successfully!'),
+        ),
+      );
+    } else {
+      throw Exception('Image upload failed: ${response.body}');
+    }
+  } catch (e) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Image upload error: $e')),
+      );
+    }
+  } finally {
+    if (mounted) {
+      setState(() => uploadingImage = false);
+    }
+  }
+}
 
   Future<void> addProduct() async {
     if (nameController.text.trim().isEmpty ||
