@@ -810,17 +810,26 @@ class AdminDashboardPage extends StatelessWidget {
   );
 },
               ),
-            ),
-            Card(
-              child: ListTile(
-                leading: const Icon(
-                  Icons.shopping_bag_outlined,
-                  color: plum,
-                ),
-                title: const Text('Manage Orders'),
-                subtitle: const Text('View customer orders'),
-              ),
-            ),
+            )
+Card(
+  child: ListTile(
+    leading: const Icon(
+      Icons.shopping_bag_outlined,
+      color: plum,
+    ),
+    title: const Text('Manage Orders'),
+    subtitle: const Text('View customer orders'),
+    trailing: const Icon(Icons.arrow_forward_ios),
+    onTap: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const ManageOrdersPage(),
+        ),
+      );
+    },
+  ),
+),
             Card(
               child: ListTile(
                 leading: const Icon(
