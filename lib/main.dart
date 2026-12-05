@@ -2026,23 +2026,45 @@ class MyOrdersPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
 
-                      ...items.map((item) {
-                        final product =
-                            Map<String, dynamic>.from(item as Map);
+                      
+...items.map((item) {
+  final product =
+      Map<String, dynamic>.from(item as Map);
 
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            product['name'] ?? '',
-                          ),
-                          subtitle: Text(
-                            product['category'] ?? '',
-                          ),
-                          trailing: Text(
-                            product['price'] ?? '',
-                          ),
-                        );
-                      }),
+  final quantity = (product['quantity'] as num?)?.toInt() ?? 1;
+
+  final unitPrice = double.tryParse(
+        (product['price'] ?? '0')
+            .toString()
+            .replaceAll('₦', '')
+            .replaceAll(',', '')
+            .trim(),
+      ) ??
+      0;
+
+  final itemTotal = unitPrice * quantity;
+
+  return ListTile(
+    contentPadding: EdgeInsets.zero,
+    title: Text(
+      product['name'] ?? '',
+      style: const TextStyle(
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+    subtitle: Text(
+      '${product['category'] ?? ''} • Quantity: $quantity',
+    ),
+    trailing: Text(
+      '₦${itemTotal.toStringAsFixed(0)}',
+      style: const TextStyle(
+        fontWeight: FontWeight.bold,
+        color: plum,
+      ),
+    ),
+  );
+}),
+
 
                       const Divider(),
 
