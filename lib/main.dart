@@ -1522,6 +1522,26 @@ double get subTotal {
 }
 
 double get orderTotal => subTotal + deliveryFee;
+
+Future<void> pickPaymentProof() async {
+  final pickedFile = await ImagePicker().pickImage(
+    source: ImageSource.gallery,
+  );
+
+  if (pickedFile == null) return;
+
+  final bytes = await pickedFile.readAsBytes();
+
+  if (!mounted) return;
+
+  setState(() {
+    paymentProofBytes = bytes;
+    paymentProofName = pickedFile.name;
+  });
+}
+
+Future<void> placeOrder() async {
+  final user = FirebaseAuth.instance.currentUser;
   Future<void> placeOrder() async {
   final user = FirebaseAuth.instance.currentUser;
 
