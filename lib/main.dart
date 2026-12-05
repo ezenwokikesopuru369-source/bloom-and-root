@@ -1495,6 +1495,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final addressController = TextEditingController();
 
   bool loading = false;
+  Uint8List? paymentProofBytes;
+  String? paymentProofName;
 
   @override
   void dispose() {
