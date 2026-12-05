@@ -1549,19 +1549,34 @@ double get orderTotal => subTotal + deliveryFee;
       'customerName': nameController.text.trim(),
       'phone': phoneController.text.trim(),
       'address': addressController.text.trim(),
-      'items': widget.cart.map((product) {
-        return {
-          'name': product.name,
-          'category': product.category,
-          'price': product.price,
-          'imageUrl': product.imageUrl,
-        };
-      }).toList(),
-      'total': orderTotal,
-      'status': 'Pending Payment',
-      'paymentStatus': 'Pending',
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+      
+'items': () {
+  final groupedItems = <String, List<Product>>{};
+
+  for (final product in widget.cart) {
+    final key =
+        '${product.name}|${product.category}|${product.price}';
+
+    groupedItems.putIfAbsent(key, () => []).add(product);
+  }
+
+  return groupedItems.values.map((products) {
+    final product = products.first;
+
+    return {
+      'name': product.name,
+      'category': product.category,
+      'price': product.price,
+      'quantity': products.length,
+      'imageUrl': product.imageUrl,
+    };
+  }).toList();
+}(),
+'total': orderTotal,
+'status': 'Pending Payment',
+'paymentStatus': 'Pending',
+'createdAt': FieldValue.serverTimestamp(),
+});
 
     if (!mounted) return;
 
