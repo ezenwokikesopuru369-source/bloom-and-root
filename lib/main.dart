@@ -382,9 +382,17 @@ StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
             itemBuilder: (context, index) {
               final product = firestoreProducts[index];
               return ProductCard(
-                product: product,
-                onAdd: () => addToCart(product),
-              );
+  product: product,
+  onAdd: () => addToCart(product),
+  onAddQuantity: (quantity) {
+    for (int i = 0; i < quantity; i++) {
+      addToCart(product);
+    }
+  },
+);
+                
+                
+              
             },
           ),
       ],
