@@ -1494,16 +1494,49 @@ double get orderTotal => subTotal + deliveryFee;
 
           const Divider(),
 
-          Text(
-            'Total: ₦${orderTotal.toStringAsFixed(0)}',
-            style: const TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-              color: plum,
-            ),
-          ),
+Row(
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [
+    const Text('Product Subtotal'),
+    Text('₦${subTotal.toStringAsFixed(0)}'),
+  ],
+),
 
-          const SizedBox(height: 25),
+const SizedBox(height: 10),
+
+Row(
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [
+    const Text('Delivery Fee'),
+    Text('₦${deliveryFee.toStringAsFixed(0)}'),
+  ],
+),
+
+const Divider(),
+
+Row(
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [
+    const Text(
+      'Total to Pay',
+      style: TextStyle(
+        fontSize: 21,
+        fontWeight: FontWeight.bold,
+        color: plum,
+      ),
+    ),
+    Text(
+      '₦${orderTotal.toStringAsFixed(0)}',
+      style: const TextStyle(
+        fontSize: 21,
+        fontWeight: FontWeight.bold,
+        color: plum,
+      ),
+    ),
+  ],
+),
+
+const SizedBox(height: 25),
 
           const Text(
             'Bank Transfer Payment',
