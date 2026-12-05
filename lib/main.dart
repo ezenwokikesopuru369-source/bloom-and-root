@@ -1070,7 +1070,56 @@ Future<void> pickAndUploadImage() async {
       if (mounted) setState(() => loading = false);
     }
   }
+  
+Future<void> deleteProduct(String productId) async {
+  final confirm = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Delete Product?'),
+      content: const Text(
+        'Are you sure you want to delete this product? '
+        'This action cannot be undone.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('CANCEL'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.red,
+          ),
+          child: const Text('DELETE'),
+        ),
+      ],
+    ),
+  );
 
+  if (confirm != true) return;
+
+  try {
+    await FirebaseFirestore.instance
+        .collection('products')
+        .doc(productId)
+        .delete();
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Product deleted successfully!'),
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Could not delete product: $e')),
+    );
+  }
+}
+  
   @override
   void dispose() {
     nameController.dispose();
@@ -1209,6 +1258,64 @@ const SizedBox(height: 14),
                 ),
               ),
             ),
+            const SizedBox(height: 30),
+
+const Text(
+  'Your Products',
+  style: TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.bold,
+    color: plum,
+  ),
+),
+
+const SizedBox(height: 14),
+
+StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+  stream: FirebaseFirestore.instance
+      .collection('products')
+      .snapshots(),
+  builder: (context, snapshot) {
+    if (snapshot.hasError) {
+      return const Text('Could not load products.');
+    }
+
+    if (snapshot.connectionState == ConnectionState.waiting) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    final products = snapshot.data?.docs ?? [];
+
+    if (products.isEmpty) {
+      return const Text('No products available.');
+    }
+
+    return Column(
+      children: products.map((product) {
+        final data = product.data();
+
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: ListTile(
+            title: Text(data['name'] ?? 'Unnamed Product'),
+            subtitle: Text(
+              '₦${data['price'] ?? 0} • ${data['category'] ?? ''}',
+            ),
+            trailing: IconButton(
+              icon: const Icon(
+                Icons.delete_outline,
+                color: Colors.red,
+              ),
+              onPressed: () => deleteProduct(product.id),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  },
+),
           ],
         ),
       ),
