@@ -1575,7 +1575,8 @@ double get orderTotal => subTotal + deliveryFee;
 'paymentStatus': 'Pending',
 'createdAt': FieldValue.serverTimestamp(),
 });
-
+widget.cart.clear();
+    
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
