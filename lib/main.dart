@@ -1764,6 +1764,28 @@ const SizedBox(height: 25),
               ),
             ),
           ),
+          const SizedBox(height: 18),
+
+OutlinedButton.icon(
+  onPressed: pickPaymentProof,
+  icon: const Icon(Icons.upload_file),
+  label: const Text('UPLOAD PAYMENT RECEIPT'),
+  style: OutlinedButton.styleFrom(
+    foregroundColor: plum,
+    minimumSize: const Size(double.infinity, 50),
+  ),
+),
+
+if (paymentProofName != null) ...[
+  const SizedBox(height: 8),
+  Text(
+    'Selected receipt: $paymentProofName',
+    style: const TextStyle(
+      color: plum,
+      fontWeight: FontWeight.bold,
+    ),
+  ),
+],
 
           const SizedBox(height: 14),
 
