@@ -170,7 +170,22 @@ class _StoreHomePageState extends State<StoreHomePage> {
         ],
       ),
       body: selectedTab == 1
-          ? CartPage(cart: cart, onRemove: (p) => setState(() => cart.remove(p)))
+    ? CartPage(
+        cart: cart,
+        onRemove: (p) {
+          setState(() {
+            cart.remove(p);
+          });
+        },
+        onAdd: (p) {
+          setState(() {
+            cart.add(p);
+          });
+        },
+      )
+    : selectedTab == 2
+        ? const AccountPage()
+        : _buildShop(),
           : selectedTab == 2
               ? const AccountPage()
               : _buildShop(),
