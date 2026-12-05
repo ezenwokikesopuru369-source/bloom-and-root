@@ -8,6 +8,7 @@ environment:
   sdk: '>=3.3.0 <4.0.0'
 
 dependencies:
+  firebase_storage: ^12.3.6
   image_picker: ^1.2.1
   http: ^1.6.0
   flutter:
