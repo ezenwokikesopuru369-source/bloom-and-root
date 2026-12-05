@@ -1346,18 +1346,22 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.dispose();
   }
 
-  double get orderTotal {
-    return widget.cart.fold(0, (total, product) {
-      final price = double.tryParse(
-        product.price
-            .replaceAll('₦', '')
-            .replaceAll(',', '')
-            .trim(),
-      ) ?? 0;
+  double get deliveryFee => 1500;
 
-      return total + price;
-    });
-  }
+double get subTotal {
+  return widget.cart.fold(0, (total, product) {
+    final price = double.tryParse(
+      product.price
+          .replaceAll('₦', '')
+          .replaceAll(',', '')
+          .trim(),
+    ) ?? 0;
+
+    return total + price;
+  });
+}
+
+double get orderTotal => subTotal + deliveryFee;
   Future<void> placeOrder() async {
   final user = FirebaseAuth.instance.currentUser;
 
