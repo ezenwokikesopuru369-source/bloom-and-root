@@ -573,86 +573,160 @@ class _ProductCardState extends State<ProductCard> {
 }
 
 
+
 class CartPage extends StatelessWidget {
   final List<Product> cart;
   final ValueChanged<Product> onRemove;
-  const CartPage({super.key, required this.cart, required this.onRemove});
+  final ValueChanged<Product> onAdd;
+
+  const CartPage({
+    super.key,
+    required this.cart,
+    required this.onRemove,
+    required this.onAdd,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final groupedCart = <String, List<Product>>{};
+
+    for (final product in cart) {
+      final key =
+          '${product.name}|${product.category}|${product.price}';
+      groupedCart.putIfAbsent(key, () => []).add(product);
+    }
+
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const Text('Your shopping bag',
-            style: TextStyle(
-                fontSize: 23, fontWeight: FontWeight.w800, color: ink)),
+        const Text(
+          'Your shopping bag',
+          style: TextStyle(
+            fontSize: 23,
+            fontWeight: FontWeight.w800,
+            color: ink,
+          ),
+        ),
         const SizedBox(height: 6),
-        const Text('Your chosen beauty essentials, all in one place.',
-            style: TextStyle(color: muted)),
+        const Text(
+          'Your chosen beauty essentials, all in one place.',
+          style: TextStyle(color: muted),
+        ),
         const SizedBox(height: 18),
+
         if (cart.isEmpty)
           const Padding(
             padding: EdgeInsets.only(top: 70),
             child: Column(
               children: [
-                Icon(Icons.shopping_bag_outlined, size: 64, color: plum),
+                Icon(
+                  Icons.shopping_bag_outlined,
+                  size: 64,
+                  color: plum,
+                ),
                 SizedBox(height: 12),
-                Text('Your bag is waiting for something lovely.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: muted)),
+                Text(
+                  'Your bag is waiting for something lovely.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: muted),
+                ),
               ],
             ),
           )
         else ...[
-          ...cart.map((p) => Card(
-                color: Colors.white,
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: p.color,
-                    child: Icon(p.icon, color: plum),
-                  ),
-                  title: Text(p.name,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(p.price),
-                  trailing: IconButton(
-                    onPressed: () => onRemove(p),
-                    icon: const Icon(Icons.close),
+          ...groupedCart.values.map((items) {
+            final product = items.first;
+            final quantity = items.length;
+
+            return Card(
+              color: Colors.white,
+              margin: const EdgeInsets.only(bottom: 12),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: product.color,
+                  child: Icon(product.icon, color: plum),
+                ),
+                title: Text(
+                  product.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              )),
-const SizedBox(height: 18),
-FilledButton(
-  onPressed: () {
-    final user = FirebaseAuth.instance.currentUser;
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(product.price),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        IconButton(
+                          onPressed: quantity > 0
+                              ? () => onRemove(product)
+                              : null,
+                          icon: const Icon(
+                            Icons.remove_circle_outline,
+                          ),
+                          color: plum,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        Text(
+                          '$quantity',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: ink,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => onAdd(product),
+                          icon: const Icon(
+                            Icons.add_circle_outline,
+                          ),
+                          color: plum,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
 
-    if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please sign in before checkout.'),
-        ),
-      );
-      return;
-    }
+          const SizedBox(height: 18),
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => CheckoutPage(cart: cart),
-      ),
-    );
-  },
-  style: FilledButton.styleFrom(
-    backgroundColor: plum,
-    minimumSize: const Size(double.infinity, 52),
-  ),
-  child: const Text('CONTINUE TO CHECKOUT'),
-),
+          FilledButton(
+            onPressed: () {
+              final user = FirebaseAuth.instance.currentUser;
+
+              if (user == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Please sign in before checkout.',
+                    ),
+                  ),
+                );
+                return;
+              }
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CheckoutPage(cart: cart),
+                ),
+              );
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: plum,
+              minimumSize: const Size(double.infinity, 52),
+            ),
+            child: const Text('CONTINUE TO CHECKOUT'),
+          ),
         ],
       ],
     );
   }
 }
-
 
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
