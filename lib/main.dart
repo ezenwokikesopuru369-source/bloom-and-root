@@ -1171,6 +1171,7 @@ const SizedBox(height: 14),
     border: OutlineInputBorder(),
   ),
   items: const [
+    'face treatment',
     'Serums',
     'Face Creams',
     'Face Scrubs',
@@ -1185,6 +1186,7 @@ const SizedBox(height: 14),
     'Hair Treatments',
     'Hair Creams',
     'Perfumes',
+    'stretch mark removal',
   ].map((category) {
     return DropdownMenuItem(
       value: category,
