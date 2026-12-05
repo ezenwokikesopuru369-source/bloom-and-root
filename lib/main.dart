@@ -1585,7 +1585,7 @@ widget.cart.clear();
       ),
     );
 
-    Navigator.pop(context);
+    Navigator.pop(context, true);
   } catch (e) {
     if (!mounted) return;
 
