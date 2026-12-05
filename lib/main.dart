@@ -183,10 +183,8 @@ class _StoreHomePageState extends State<StoreHomePage> {
           });
         },
       )
-    : selectedTab == 2
-        ? const AccountPage()
-        : _buildShop(),
-          : selectedTab == 2
+    
+         : selectedTab == 2
               ? const AccountPage()
               : _buildShop(),
       bottomNavigationBar: NavigationBar(
