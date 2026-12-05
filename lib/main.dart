@@ -410,13 +410,30 @@ StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
   }
 }
 
-class ProductCard extends StatelessWidget {
+
+class ProductCard extends StatefulWidget {
   final Product product;
   final VoidCallback onAdd;
-  const ProductCard({super.key, required this.product, required this.onAdd});
+  final ValueChanged<int> onAddQuantity;
+
+  const ProductCard({
+    super.key,
+    required this.product,
+    required this.onAdd,
+    required this.onAddQuantity,
+  });
+
+  @override
+  State<ProductCard> createState() => _ProductCardState();
+}
+
+class _ProductCardState extends State<ProductCard> {
+  int quantity = 1;
 
   @override
   Widget build(BuildContext context) {
+    final product = widget.product;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -432,24 +449,24 @@ class ProductCard extends StatelessWidget {
               width: double.infinity,
               color: product.color,
               child: product.imageUrl.isNotEmpty
-    ? Image.network(
-        product.imageUrl,
-        width: double.infinity,
-        height: double.infinity,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return Icon(
-            product.icon,
-            size: 62,
-            color: plum.withOpacity(.8),
-          );
-        },
-      )
-    : Icon(
-        product.icon,
-        size: 62,
-        color: plum.withOpacity(.8),
-      ),
+                  ? Image.network(
+                      product.imageUrl,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Icon(
+                          product.icon,
+                          size: 62,
+                          color: plum.withOpacity(.8),
+                        );
+                      },
+                    )
+                  : Icon(
+                      product.icon,
+                      size: 62,
+                      color: plum.withOpacity(.8),
+                    ),
             ),
           ),
           Padding(
@@ -457,40 +474,85 @@ class ProductCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(product.category.toUpperCase(),
-                    style: const TextStyle(
-                        color: muted,
-                        fontSize: 9,
-                        letterSpacing: 1.1,
-                        fontWeight: FontWeight.w700)),
+                Text(
+                  product.category.toUpperCase(),
+                  style: const TextStyle(
+                    color: muted,
+                    fontSize: 9,
+                    letterSpacing: 1.1,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(product.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: ink,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700)),
+                Text(
+                  product.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: ink,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 5),
-                Text(product.price,
-                    style: const TextStyle(
-                        color: plum,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13)),
+                Text(
+                  product.price,
+                  style: const TextStyle(
+                    color: plum,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
+                ),
                 const SizedBox(height: 8),
+
+                // Quantity selector
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      onPressed: quantity > 1
+                          ? () => setState(() => quantity--)
+                          : null,
+                      icon: const Icon(Icons.remove_circle_outline),
+                      color: plum,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    Text(
+                      '$quantity',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: ink,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => setState(() => quantity++),
+                      icon: const Icon(Icons.add_circle_outline),
+                      color: plum,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
+                ),
+
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
-                    onPressed: onAdd,
+                    onPressed: () => widget.onAddQuantity(quantity),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: plum,
-                      side: const BorderSide(color: Color(0xFFD8C6E1)),
+                      side: const BorderSide(
+                        color: Color(0xFFD8C6E1),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       visualDensity: VisualDensity.compact,
                     ),
-                    child: const Text('ADD TO BAG',
-                        style: TextStyle(
-                            fontSize: 10, fontWeight: FontWeight.w800)),
+                    child: const Text(
+                      'ADD TO BAG',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -501,6 +563,7 @@ class ProductCard extends StatelessWidget {
     );
   }
 }
+
 
 class CartPage extends StatelessWidget {
   final List<Product> cart;
