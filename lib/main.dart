@@ -1609,7 +1609,14 @@ Future<String?> uploadPaymentProof() async {
     }
 
   try {
+    final proofPath = await uploadPaymentProof();
+
+    if (proofPath == null || proofPath.isEmpty) {
+      throw Exception('Payment receipt upload failed.');
+    }
+
     await FirebaseFirestore.instance.collection('orders').add({
+      'paymentProofPath': proofPath,
       'customerUid': user.uid,
       'customerEmail': user.email ?? '',
       'customerName': nameController.text.trim(),
