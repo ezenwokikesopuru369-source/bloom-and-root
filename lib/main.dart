@@ -1963,24 +1963,44 @@ Future<String> getPaymentReceiptUrl(String path) async {
   return result['signedUrl'].toString();
 }
   
-  Future<void> updateOrder(
-    String orderId,
-    String status,
-  ) async {
-    final updates = <String, dynamic>{
-      'status': status,
-    };
+Future<void> updateOrder(
+  String orderId,
+  String status,
+) async {
+  final user = FirebaseAuth.instance.currentUser;
 
-    if (status == 'Processing') {
-      updates['paymentStatus'] = 'Confirmed';
-    }
-
-    await FirebaseFirestore.instance
-        .collection('orders')
-        .doc(orderId)
-        .update(updates);
+  if (user == null) {
+    throw Exception('Admin must be signed in.');
   }
 
+  final orderRef = FirebaseFirestore.instance
+      .collection('orders')
+      .doc(orderId);
+
+  final orderSnapshot = await orderRef.get();
+  final orderData = orderSnapshot.data();
+
+  if (orderData == null) {
+    throw Exception('Order not found.');
+  }
+
+  final updates = <String, dynamic>{
+    'status': status,
+  };
+
+  if (status == 'Processing') {
+    if ((orderData['paymentProofPath'] ?? '').toString().isEmpty) {
+      throw Exception('This order has no payment receipt.');
+    }
+
+    updates['paymentStatus'] = 'Confirmed';
+    updates['paymentVerifiedAt'] = FieldValue.serverTimestamp();
+    updates['paymentVerifiedBy'] = user.uid;
+  }
+
+  await orderRef.update(updates);
+}
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
