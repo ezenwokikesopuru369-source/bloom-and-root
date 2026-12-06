@@ -1,3 +1,4 @@
+import 'package:http_parser/http_parser.dart';
 import 'dart:typed_data';
 import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
@@ -1540,9 +1541,43 @@ Future<void> pickPaymentProof() async {
     paymentProofName = pickedFile.name;
   });
 }
+  
+Future<String?> uploadPaymentProof() async {
+  if (paymentProofBytes == null) return null;
 
-Future<void> placeOrder() async {
   final user = FirebaseAuth.instance.currentUser;
+  if (user == null) return null;
+
+  final token = await user.getIdToken();
+
+  final request = http.MultipartRequest(
+    'POST',
+    Uri.parse(
+      'https://oaycgysjjwruiktizzja.supabase.co/functions/v1/upload-payment-receipt-',
+    ),
+  );
+
+  request.headers['Authorization'] = 'Bearer $token';
+
+  request.files.add(
+    http.MultipartFile.fromBytes(
+      'file',
+      paymentProofBytes!,
+      filename: paymentProofName ?? 'receipt.jpg',
+    ),
+  );
+
+  final response = await request.send();
+  final responseBody = await response.stream.bytesToString();
+
+  if (response.statusCode != 200) {
+    throw Exception('Receipt upload failed: $responseBody');
+  }
+
+  final result = jsonDecode(responseBody);
+  return result['path']?.toString();
+}
+  
   Future<void> placeOrder() async {
   final user = FirebaseAuth.instance.currentUser;
 
@@ -1562,6 +1597,16 @@ Future<void> placeOrder() async {
   if (widget.cart.isEmpty) return;
 
   setState(() => loading = true);
+    if (paymentProofBytes == null) {
+  setState(() => loading = false);
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Please upload your payment receipt.'),
+    ),
+  );
+  return;
+    }
 
   try {
     await FirebaseFirestore.instance.collection('orders').add({
