@@ -452,7 +452,55 @@ class ProductCard extends StatefulWidget {
 
 class _ProductCardState extends State<ProductCard> {
   int quantity = 1;
+  
+void showProductImage() {
+  final product = widget.product;
 
+  if (product.imageUrl.isEmpty) return;
+
+  showDialog(
+    context: context,
+    builder: (dialogContext) => Dialog(
+      backgroundColor: Colors.black,
+      insetPadding: const EdgeInsets.all(12),
+      child: Stack(
+        children: [
+          InteractiveViewer(
+            minScale: 0.8,
+            maxScale: 4,
+            child: Image.network(
+              product.imageUrl,
+              width: double.infinity,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                return const Padding(
+                  padding: EdgeInsets.all(30),
+                  child: Text(
+                    'Unable to load product image.',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                );
+              },
+            ),
+          ),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: IconButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              icon: const Icon(
+                Icons.close,
+                color: Colors.white,
+                size: 30,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+  
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
@@ -467,31 +515,36 @@ class _ProductCardState extends State<ProductCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Container(
+          
+Expanded(
+  child: GestureDetector(
+    onTap: showProductImage,
+    child: Container(
+      width: double.infinity,
+      color: product.color,
+      child: product.imageUrl.isNotEmpty
+          ? Image.network(
+              product.imageUrl,
               width: double.infinity,
-              color: product.color,
-              child: product.imageUrl.isNotEmpty
-                  ? Image.network(
-                      product.imageUrl,
-                      width: double.infinity,
-                      height: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Icon(
-                          product.icon,
-                          size: 62,
-                          color: plum.withOpacity(.8),
-                        );
-                      },
-                    )
-                  : Icon(
-                      product.icon,
-                      size: 62,
-                      color: plum.withOpacity(.8),
-                    ),
+              height: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Icon(
+                  product.icon,
+                  size: 62,
+                  color: plum.withOpacity(.8),
+                );
+              },
+            )
+          : Icon(
+              product.icon,
+              size: 62,
+              color: plum.withOpacity(.8),
             ),
-          ),
+    ),
+  ),
+),
+
           Padding(
             padding: const EdgeInsets.fromLTRB(11, 10, 11, 11),
             child: Column(
