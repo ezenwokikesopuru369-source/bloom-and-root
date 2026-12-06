@@ -1559,13 +1559,23 @@ Future<String?> uploadPaymentProof() async {
 
   request.headers['Authorization'] = 'Bearer $token';
 
-  request.files.add(
-    http.MultipartFile.fromBytes(
-      'file',
-      paymentProofBytes!,
-      filename: paymentProofName ?? 'receipt.jpg',
-    ),
-  );
+  final fileName = paymentProofName ?? 'receipt.jpg';
+final extension = fileName.split('.').last.toLowerCase();
+
+final mediaType = extension == 'png'
+    ? MediaType('image', 'png')
+    : extension == 'webp'
+        ? MediaType('image', 'webp')
+        : MediaType('image', 'jpeg');
+
+request.files.add(
+  http.MultipartFile.fromBytes(
+    'file',
+    paymentProofBytes!,
+    filename: fileName,
+    contentType: mediaType,
+  ),
+);
 
   final response = await request.send();
   final responseBody = await response.stream.bytesToString();
