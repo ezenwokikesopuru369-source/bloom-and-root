@@ -1878,7 +1878,38 @@ if (paymentProofName != null) ...[
 
 class ManageOrdersPage extends StatelessWidget {
   const ManageOrdersPage({super.key});
+  
+Future<String> getPaymentReceiptUrl(String path) async {
+  final user = FirebaseAuth.instance.currentUser;
 
+  if (user == null) {
+    throw Exception('Please sign in first.');
+  }
+
+  final token = await user.getIdToken();
+
+  final response = await http.post(
+    Uri.parse(
+      'https://oaycgysjjwruiktizzja.supabase.co/functions/v1/get-payment-receipt',
+    ),
+    headers: {
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    },
+    body: jsonEncode({'path': path}),
+  );
+
+  final result = jsonDecode(response.body);
+
+  if (response.statusCode != 200) {
+    throw Exception(
+      result['error'] ?? 'Could not retrieve receipt.',
+    );
+  }
+
+  return result['signedUrl'].toString();
+}
+  
   Future<void> updateOrder(
     String orderId,
     String status,
@@ -2027,6 +2058,58 @@ class ManageOrdersPage extends StatelessWidget {
                       Text(
                         'Order Status: ${order['status'] ?? 'Pending Payment'}',
                       ),
+                      
+if (order['paymentProofPath'] != null) ...[
+  const SizedBox(height: 10),
+
+  TextButton.icon(
+    icon: const Icon(Icons.receipt_long, color: plum),
+    label: const Text('VIEW PAYMENT RECEIPT'),
+    onPressed: () async {
+      try {
+        final url = await getPaymentReceiptUrl(
+          order['paymentProofPath'].toString(),
+        );
+
+        if (!context.mounted) return;
+
+        showDialog(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Payment Receipt'),
+            content: InteractiveViewer(
+              child: Image.network(
+                url,
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child;
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                },
+                errorBuilder: (context, error, stackTrace) {
+                  return const Text('Could not display receipt.');
+                },
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('CLOSE'),
+              ),
+            ],
+          ),
+        );
+      } catch (e) {
+        if (!context.mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Receipt error: $e')),
+        );
+      }
+    },
+  ),
+],
+                      
 
                       const SizedBox(height: 12),
 
