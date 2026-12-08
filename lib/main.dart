@@ -12,6 +12,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
 Future<void> main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(
@@ -32,6 +33,14 @@ Future<void> main() async {
             storageBucket: 'bloom-and-root-e3394.firebasestorage.app',
           ),
   );
+
+  if (!kIsWeb) {
+    await FirebaseMessaging.instance.requestPermission();
+
+    final token = await FirebaseMessaging.instance.getToken();
+
+    debugPrint('Bloom&Root notification token: $token');
+  }
 
   runApp(const BloomAndRootApp());
 }
