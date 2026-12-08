@@ -12,7 +12,6 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
 Future<void> main() async {
-Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(
@@ -44,7 +43,6 @@ Future<void> main() async {
 
   runApp(const BloomAndRootApp());
 }
-
 
 const plum = Color(0xFF68447D);
 const lavender = Color(0xFFF1EAF5);
