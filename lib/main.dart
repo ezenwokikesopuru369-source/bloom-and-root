@@ -46,14 +46,30 @@ Future<void> main() async {
           ),
   );
 
-  if (!kIsWeb) {
-    await FirebaseMessaging.instance.requestPermission();
 
-    final token = await FirebaseMessaging.instance.getToken();
+if (!kIsWeb) {
+  await FirebaseMessaging.instance.requestPermission();
 
-    debugPrint('Bloom&Root notification token: $token');
+  final token = await FirebaseMessaging.instance.getToken();
+
+  debugPrint('Bloom&Root notification token: $token');
+
+  // Listen for notification taps when app is in background.
+  FirebaseMessaging.onMessageOpenedApp.listen(
+    openOrdersFromNotification,
+  );
+  
+  // Check whether app was opened by tapping a notification.
+  final initialMessage =
+      await FirebaseMessaging.instance.getInitialMessage();
+
+  if (initialMessage != null) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      openOrdersFromNotification(initialMessage);
+    });
   }
-
+}
+ 
   runApp(const BloomAndRootApp());
 }
 
