@@ -270,9 +270,10 @@ class _StoreHomePageState extends State<StoreHomePage> {
                     borderRadius: BorderRadius.circular(24),
                     gradient: const LinearGradient(
                     colors: [
-  Color(0xFF3B174D),
-  Color(0xFF68447D),
-  Color(0xFF9A7548),
+  colors: [
+  plum,
+  Color(0xFF8A6A9B),
+  lavender,
 ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
