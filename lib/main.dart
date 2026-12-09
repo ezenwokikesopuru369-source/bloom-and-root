@@ -269,15 +269,14 @@ class _StoreHomePageState extends State<StoreHomePage> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(24),
                     gradient: const LinearGradient(
-                    colors: [
   colors: [
-  plum,
-  Color(0xFF8A6A9B),
-  lavender,
-],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+    plum,
+    Color(0xFF8A6A9B),
+    lavender,
+  ],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+),
                   ),
                   child: Row(
                     children: [
