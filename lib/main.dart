@@ -711,7 +711,7 @@ class _ProductCardState extends State<ProductCard> {
                     child: FilledButton(
                       onPressed: () => widget.onAddQuantity(quantity),
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF40204F),
+                        backgroundColor: plum,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                           vertical: 10,
