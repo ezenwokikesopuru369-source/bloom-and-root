@@ -13,6 +13,17 @@ import 'package:flutter/foundation.dart';
 
 final GlobalKey<NavigatorState> navigatorKey =
     GlobalKey<NavigatorState>();
+
+void openOrdersFromNotification(RemoteMessage message) {
+  if (message.data['type'] != 'new_order') return;
+
+  navigatorKey.currentState?.push(
+    MaterialPageRoute(
+      builder: (context) => const ManageOrdersPage(),
+    ),
+  );
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
