@@ -595,7 +595,7 @@ class _ProductCardState extends State<ProductCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            flex: 6,
+            flex: 4,
             child: GestureDetector(
               onTap: showProductImage,
               child: Container(
