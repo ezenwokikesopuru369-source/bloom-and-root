@@ -184,13 +184,13 @@ class _StoreHomePageState extends State<StoreHomePage> {
           children: const [
             Text('BLOOM AND ROOT',
                 style: TextStyle(
-                    fontSize: 17,
+                    fontSize: 16,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.3,
                     color: plum)),
             Text('SKINCARE  •  PERFUMES',
                 style: TextStyle(
-                    fontSize: 9,
+                    fontSize: 8,
                     letterSpacing: 1.6,
                     color: muted,
                     fontWeight: FontWeight.w600)),
