@@ -309,46 +309,76 @@ const SizedBox(height: 14),
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text('Shop by category',
-                    style: TextStyle(
-                        fontSize: 19, fontWeight: FontWeight.w800, color: ink)),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 9,
-                  runSpacing: 8,  children:
-[
-  'All',
-  'Serums',
-  'Face Creams',
-  'Face Scrubs',
-  'Face Cleansers',
-  'Body Creams',
-  'Body Treatments',
-  'Body Scrubs',
-  'Body Wash',
-  'Body Sprays',
-  'Roll-ons',
-  'Deodorants',
-  'Hair Treatments',
-  'Hair Creams',
-  'Perfumes',
-].map((category) {
-                    final active = selectedCategory == category;
-                    return ChoiceChip(
-                      label: Text(category),
-                      selected: active,
-                      onSelected: (_) =>
-                          setState(() => selectedCategory = category),
-                      selectedColor: lavender,
-                      labelStyle: TextStyle(
-                          color: active ? plum : muted,
-                          fontWeight: FontWeight.w700),
-                      side: BorderSide(
-                          color: active ? plum.withOpacity(.25) : Colors.black12),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 22),
+                
+const Text(
+  'Shop by category',
+  style: TextStyle(
+    fontSize: 21,
+    fontWeight: FontWeight.w900,
+    color: Color(0xFF40204F),
+    letterSpacing: .3,
+  ),
+),
+const SizedBox(height: 15),
+
+Wrap(
+  spacing: 10,
+  runSpacing: 10,
+  children: [
+    'All',
+    'Serums',
+    'Face Creams',
+    'Face Scrubs',
+    'Face Cleansers',
+    'Body Creams',
+    'Body Treatments',
+    'Body Scrubs',
+    'Body Wash',
+    'Body Sprays',
+    'Roll-ons',
+    'Deodorants',
+    'Hair Treatments',
+    'Hair Creams',
+    'Perfumes',
+  ].map((category) {
+    final active = selectedCategory == category;
+
+    return ChoiceChip(
+      label: Text(category),
+      selected: active,
+      onSelected: (_) {
+        setState(() => selectedCategory = category);
+      },
+      backgroundColor: const Color(0xFFDCCCE5),
+      selectedColor: const Color(0xFF40204F),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 10,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(
+          color: active
+              ? const Color(0xFF40204F)
+              : const Color(0xFFBCA5CC),
+          width: 1,
+        ),
+      ),
+      labelStyle: TextStyle(
+        color: active
+            ? Colors.white
+            : const Color(0xFF40204F),
+        fontSize: 13,
+        fontWeight: FontWeight.w800,
+        letterSpacing: .2,
+      ),
+      showCheckmark: false,
+    );
+  }).toList(),
+),
+
+const SizedBox(height: 22),
+
                 
 StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
   stream: productStream,
