@@ -430,7 +430,7 @@ StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
               crossAxisCount: columns,
               crossAxisSpacing: 12,
               mainAxisSpacing: 14,
-              childAspectRatio: wide ? .78 : .68,
+              childAspectRatio: wide ? .72 : .62,
             ),
             itemBuilder: (context, index) {
               final product = firestoreProducts[index];
