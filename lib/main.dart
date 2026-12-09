@@ -819,41 +819,67 @@ class _AccountPageState extends State<AccountPage> {
   bool loading = false;
 
   Future<void> authenticate() async {
-    setState(() => loading = true);
+  setState(() => loading = true);
 
-    try {
-      if (isLogin) {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(
-          email: emailController.text.trim(),
-          password: passwordController.text.trim(),
-        );
-      } else {
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(
-          email: emailController.text.trim(),
-          password: passwordController.text.trim(),
-        );
+  try {
+    if (isLogin) {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
+    } else {
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
+    }
+
+    final user = FirebaseAuth.instance.currentUser;
+
+    // Register this device only for the admin account.
+    if (!kIsWeb &&
+        user?.uid == 'FLw3CYHQ0nRq3JCoczcl8XVpAG03') {
+      final token = await FirebaseMessaging.instance.getToken();
+
+      if (token != null) {
+        await FirebaseFirestore.instance
+            .collection('adminDevices')
+            .doc(user!.uid)
+            .set({
+          'token': token,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
       }
+    }
 
-      if (!mounted) return;
+    if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(isLogin
-              ? 'Welcome back to Bloom and Root!'
-              : 'Your account has been created!'),
-          backgroundColor: plum,
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(isLogin
+            ? 'Welcome back to Bloom and Root!'
+            : 'Your account has been created!'),
+        backgroundColor: plum,
+      ),
+    );
+  } on FirebaseAuthException catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Error: ${e.code} - ${e.message ?? 'Authentication failed.'}',
         ),
-      );
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.code} - ${e.message ?? 'Authentication failed.'}'),
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => loading = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Error: $e')),
+    );
+  } finally {
+    if (mounted) setState(() => loading = false);
     }
   }
 
