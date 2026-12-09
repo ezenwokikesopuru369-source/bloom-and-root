@@ -1712,42 +1712,74 @@ request.files.add(
       throw Exception('Payment receipt upload failed.');
     }
 
-    await FirebaseFirestore.instance.collection('orders').add({
-      'paymentProofPath': proofPath,
-      'customerUid': user.uid,
-      'customerEmail': user.email ?? '',
-      'customerName': nameController.text.trim(),
-      'phone': phoneController.text.trim(),
-      'address': addressController.text.trim(),
-      
-'items': () {
-  final groupedItems = <String, List<Product>>{};
+    
+final orderRef = await FirebaseFirestore.instance
+    .collection('orders')
+    .add({
+  'paymentProofPath': proofPath,
+  'customerUid': user.uid,
+  'customerEmail': user.email ?? '',
+  'customerName': nameController.text.trim(),
+  'phone': phoneController.text.trim(),
+  'address': addressController.text.trim(),
 
-  for (final product in widget.cart) {
-    final key =
-        '${product.name}|${product.category}|${product.price}';
+  'items': () {
+    final groupedItems = <String, List<Product>>{};
 
-    groupedItems.putIfAbsent(key, () => []).add(product);
-  }
+    for (final product in widget.cart) {
+      final key =
+          '${product.name}|${product.category}|${product.price}';
 
-  return groupedItems.values.map((products) {
-    final product = products.first;
+      groupedItems.putIfAbsent(key, () => []).add(product);
+    }
 
-    return {
-      'name': product.name,
-      'category': product.category,
-      'price': product.price,
-      'quantity': products.length,
-      'imageUrl': product.imageUrl,
-    };
-  }).toList();
-}(),
-'total': orderTotal,
-'status': 'Pending Payment',
-'paymentStatus': 'Pending',
-'createdAt': FieldValue.serverTimestamp(),
+    return groupedItems.values.map((products) {
+      final product = products.first;
+
+      return {
+        'name': product.name,
+        'category': product.category,
+        'price': product.price,
+        'quantity': products.length,
+        'imageUrl': product.imageUrl,
+      };
+    }).toList();
+  }(),
+
+  'total': orderTotal,
+  'status': 'Pending Payment',
+  'paymentStatus': 'Pending',
+  'createdAt': FieldValue.serverTimestamp(),
 });
+
+// Send notification to admin
+try {
+  final token = await user.getIdToken();
+
+  final notificationResponse = await http.post(
+    Uri.parse(
+      'https://oaycgysjjwruiktizzja.supabase.co/functions/v1/send-order-notification',
+    ),
+    headers: {
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    },
+    body: jsonEncode({
+      'orderId': orderRef.id,
+    }),
+  );
+
+  if (notificationResponse.statusCode != 200) {
+    debugPrint(
+      'Notification failed: ${notificationResponse.body}',
+    );
+  }
+} catch (e) {
+  debugPrint('Notification error: $e');
+}
+
 widget.cart.clear();
+
     
     if (!mounted) return;
 
