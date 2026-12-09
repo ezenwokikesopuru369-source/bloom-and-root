@@ -58,6 +58,7 @@ class BloomAndRootApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+  navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       title: 'Bloom and Root',
       theme: ThemeData(
