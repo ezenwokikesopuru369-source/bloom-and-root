@@ -600,13 +600,13 @@ class _ProductCardState extends State<ProductCard> {
               onTap: showProductImage,
               child: Container(
                 width: double.infinity,
-                color: const Color(0xFFD9C8E3),
+                color: const Color(0xFFE8DDF0),
                 child: product.imageUrl.isNotEmpty
                     ? Image.network(
                         product.imageUrl,
                         width: double.infinity,
                         height: double.infinity,
-                        fit: BoxFit.cover,
+                        fit: BoxFit.contain,
                         errorBuilder: (context, error, stackTrace) {
                           return Icon(
                             product.icon,
