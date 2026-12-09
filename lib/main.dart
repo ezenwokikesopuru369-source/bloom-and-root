@@ -577,7 +577,7 @@ class _ProductCardState extends State<ProductCard> {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFCFAFF),
+        color: cream,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: const Color(0xFFD8C6E3),
@@ -601,7 +601,7 @@ class _ProductCardState extends State<ProductCard> {
               onTap: showProductImage,
               child: Container(
                 width: double.infinity,
-                color: const Color(0xFFE8DDF0),
+                color: lavender,
                 child: product.imageUrl.isNotEmpty
                     ? Image.network(
                         product.imageUrl,
