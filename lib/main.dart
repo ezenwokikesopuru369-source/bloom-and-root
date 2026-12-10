@@ -423,8 +423,8 @@ StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
     }
 
     final firestoreProducts = snapshot.data!.docs
-        .map((doc) => Product.fromFirestore(doc.data()))
-        .where((p) {
+    .map((doc) => Product.fromFirestore(doc.data()))
+    .where((p) {
   final matchesCategory = selectedCategory == 'All' ||
       p.category == selectedCategory;
 
@@ -433,11 +433,9 @@ StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       .contains(searchQuery.trim().toLowerCase());
 
   return matchesCategory && matchesSearch;
-})
-.toList();
-        .toList();
+}).toList();
 
-    return Column(
+return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
   Container(
