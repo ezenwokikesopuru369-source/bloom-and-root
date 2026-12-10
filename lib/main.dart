@@ -519,11 +519,14 @@ return Column(
 
                 const SizedBox(height: 22),
                 const Center(
-                  child: Text('Glow Bright. Bloom Beautifully This Christmas! ✨',
-                      style: TextStyle(
-                          color: muted,
-                          fontStyle: FontStyle.italic,
-                          fontSize: 13)),
+                  child: Text(
+                    'Glow Bright. Bloom Beautifully This Christmas! ✨',
+                    style: TextStyle(
+                      color: muted,
+                      fontStyle: FontStyle.italic,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -533,8 +536,13 @@ return Column(
       );
     });
   }
-}
 
+  @override
+  void dispose() {
+    searchFocusNode.dispose();
+    super.dispose();
+  }
+}
 
 
 class ProductCard extends StatefulWidget {
