@@ -432,8 +432,33 @@ StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Container(
+    margin: const EdgeInsets.only(bottom: 20),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: lavender),
+    ),
+    child: TextField(
+      onChanged: (value) {
+        setState(() {
+          searchQuery = value;
+        });
+      },
+      decoration: const InputDecoration(
+        hintText: 'Search products...',
+        prefixIcon: Icon(Icons.search, color: plum),
+        border: InputBorder.none,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+      ),
+    ),
+  ),
+
+  Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text(
               'Customer favourites',
