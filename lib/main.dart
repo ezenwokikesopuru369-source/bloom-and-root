@@ -157,6 +157,7 @@ class _StoreHomePageState extends State<StoreHomePage> {
   int selectedTab = 0;
   String selectedCategory = 'All';
   String searchQuery = '';
+  final FocusNode searchFocusNode = FocusNode();
 
   final List<Product> cart = [];
 
