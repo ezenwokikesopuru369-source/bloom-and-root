@@ -606,7 +606,7 @@ class _ProductCardState extends State<ProductCard> {
                         product.imageUrl,
                         width: double.infinity,
                         height: double.infinity,
-                        fit: BoxFit.contain,
+                        fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           return Icon(
                             product.icon,
