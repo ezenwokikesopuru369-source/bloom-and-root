@@ -1490,6 +1490,108 @@ Future<void> deleteProduct(String productId) async {
     );
   }
 }
+
+Future<void> editProduct(
+  String productId,
+  Map<String, dynamic> data,
+) async {
+  nameController.text = (data['name'] ?? '').toString();
+  descriptionController.text =
+      (data['description'] ?? '').toString();
+  priceController.text = (data['price'] ?? '').toString();
+  categoryController.text = (data['category'] ?? '').toString();
+  imageUrlController.text = (data['imageUrl'] ?? '').toString();
+
+  final confirm = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Edit Product'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(
+                labelText: 'Product Name',
+              ),
+            ),
+            TextField(
+              controller: descriptionController,
+              decoration: const InputDecoration(
+                labelText: 'Description',
+              ),
+            ),
+            TextField(
+              controller: priceController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Price',
+              ),
+            ),
+            TextField(
+              controller: categoryController,
+              decoration: const InputDecoration(
+                labelText: 'Category',
+              ),
+            ),
+            TextField(
+              controller: imageUrlController,
+              decoration: const InputDecoration(
+                labelText: 'Image URL',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('CANCEL'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('SAVE CHANGES'),
+        ),
+      ],
+    ),
+  );
+
+  if (confirm != true) return;
+
+  try {
+    final price = double.tryParse(priceController.text.trim());
+
+    if (price == null) {
+      throw Exception('Please enter a valid price.');
+    }
+
+    await FirebaseFirestore.instance
+        .collection('products')
+        .doc(productId)
+        .update({
+      'name': nameController.text.trim(),
+      'description': descriptionController.text.trim(),
+      'price': price,
+      'category': categoryController.text.trim(),
+      'imageUrl': imageUrlController.text.trim(),
+    });
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Product updated successfully!'),
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Could not update product: $e')),
+    );
+  }
+}
   
   @override
   void dispose() {
