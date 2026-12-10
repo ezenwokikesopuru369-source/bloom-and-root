@@ -424,9 +424,17 @@ StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
 
     final firestoreProducts = snapshot.data!.docs
         .map((doc) => Product.fromFirestore(doc.data()))
-        .where((p) =>
-            selectedCategory == 'All' ||
-            p.category == selectedCategory)
+        .where((p) {
+  final matchesCategory = selectedCategory == 'All' ||
+      p.category == selectedCategory;
+
+  final matchesSearch = p.name
+      .toLowerCase()
+      .contains(searchQuery.trim().toLowerCase());
+
+  return matchesCategory && matchesSearch;
+})
+.toList();
         .toList();
 
     return Column(
