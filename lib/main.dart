@@ -158,6 +158,8 @@ class _StoreHomePageState extends State<StoreHomePage> {
   String selectedCategory = 'All';
   String searchQuery = '';
   final FocusNode searchFocusNode = FocusNode();
+  final ScrollController shopScrollController =
+    ScrollController();
 
   final List<Product> cart = [];
 
