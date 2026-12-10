@@ -447,6 +447,7 @@ return Column(
       border: Border.all(color: lavender),
     ),
     child: TextField(
+    focusNode: searchFocusNode,
       onChanged: (value) {
         setState(() {
           searchQuery = value;
