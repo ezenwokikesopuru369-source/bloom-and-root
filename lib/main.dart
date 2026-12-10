@@ -541,9 +541,10 @@ return Column(
   }
 
   @override
-  void dispose() {
-    searchFocusNode.dispose();
-    super.dispose();
+void dispose() {
+  searchFocusNode.dispose();
+  shopScrollController.dispose();
+  super.dispose();
   }
 }
 
