@@ -1776,13 +1776,28 @@ StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
             subtitle: Text(
               '₦${data['price'] ?? 0} • ${data['category'] ?? ''}',
             ),
-            trailing: IconButton(
-              icon: const Icon(
-                Icons.delete_outline,
-                color: Colors.red,
-              ),
-              onPressed: () => deleteProduct(product.id),
-            ),
+            trailing: Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    IconButton(
+      icon: const Icon(
+        Icons.edit_outlined,
+        color: plum,
+      ),
+      onPressed: () => editProduct(
+        product.id,
+        data,
+      ),
+    ),
+    IconButton(
+      icon: const Icon(
+        Icons.delete_outline,
+        color: Colors.red,
+      ),
+      onPressed: () => deleteProduct(product.id),
+    ),
+  ],
+),
           ),
         );
       }).toList(),
