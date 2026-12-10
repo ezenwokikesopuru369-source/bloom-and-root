@@ -213,24 +213,26 @@ class _StoreHomePageState extends State<StoreHomePage> {
           const SizedBox(width: 8),
         ],
       ),
-      body: selectedTab == 1
-    ? CartPage(
-        cart: cart,
-        onRemove: (p) {
-          setState(() {
-            cart.remove(p);
-          });
-        },
-        onAdd: (p) {
-          setState(() {
-            cart.add(p);
-          });
-        },
-      )
-    
-         : selectedTab == 2
-              ? const AccountPage()
-              : _buildShop(),
+      body: IndexedStack(
+  index: selectedTab,
+  children: [
+    _buildShop(),
+    CartPage(
+      cart: cart,
+      onRemove: (p) {
+        setState(() {
+          cart.remove(p);
+        });
+      },
+      onAdd: (p) {
+        setState(() {
+          cart.add(p);
+        });
+      },
+    ),
+    const AccountPage(),
+  ],
+),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedTab,
         onDestinationSelected: (value) => setState(() => selectedTab = value),
