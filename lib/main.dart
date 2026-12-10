@@ -259,6 +259,7 @@ class _StoreHomePageState extends State<StoreHomePage> {
               ? 3
               : 2;
       return SingleChildScrollView(
+        controller: shopScrollController,
         padding: EdgeInsets.symmetric(
             horizontal: wide ? 32 : 18, vertical: 12),
         child: Center(
