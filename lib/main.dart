@@ -156,6 +156,7 @@ class StoreHomePage extends StatefulWidget {
 class _StoreHomePageState extends State<StoreHomePage> {
   int selectedTab = 0;
   String selectedCategory = 'All';
+  String searchQuery = '';
 
   final List<Product> cart = [];
 
