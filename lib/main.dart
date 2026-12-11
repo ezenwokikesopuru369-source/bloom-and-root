@@ -319,15 +319,25 @@ void addToCart(Product product) {
         backgroundColor: Colors.white,
         indicatorColor: lavender,
         destinations: const [
-          NavigationDestination(
-              icon: Icon(Icons.storefront_outlined),
-              selectedIcon: Icon(Icons.storefront),
-              label: 'Shop'),
-          NavigationDestination(
-              icon: Icon(Icons.shopping_bag_outlined), label: 'Bag'),
-          NavigationDestination(
-              icon: Icon(Icons.person_outline), label: 'Account'),
-        ],
+  NavigationDestination(
+    icon: Icon(Icons.storefront_outlined),
+    selectedIcon: Icon(Icons.storefront),
+    label: 'Shop',
+  ),
+  NavigationDestination(
+    icon: Icon(Icons.shopping_bag_outlined),
+    label: 'Bag',
+  ),
+  NavigationDestination(
+    icon: Icon(Icons.favorite_border),
+    selectedIcon: Icon(Icons.favorite),
+    label: 'Wishlist',
+  ),
+  NavigationDestination(
+    icon: Icon(Icons.person_outline),
+    label: 'Account',
+  ),
+],
       ),
     );
   }
