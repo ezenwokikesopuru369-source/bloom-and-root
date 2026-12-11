@@ -674,35 +674,61 @@ class _ProductCardState extends State<ProductCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            flex: 4,
-            child: GestureDetector(
-              onTap: showProductImage,
-              child: Container(
+      Expanded(
+            flex: 4,     
+            child: Stack(
+     children: [
+    GestureDetector(
+      onTap: showProductImage,
+      child: Container(
+        width: double.infinity,
+        height: double.infinity,
+        color: lavender,
+        child: product.imageUrl.isNotEmpty
+            ? Image.network(
+                product.imageUrl,
                 width: double.infinity,
-                color: lavender,
-                child: product.imageUrl.isNotEmpty
-                    ? Image.network(
-                        product.imageUrl,
-                        width: double.infinity,
-                        height: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Icon(
-                            product.icon,
-                            size: 76,
-                            color: const Color(0xFF40204F),
-                          );
-                        },
-                      )
-                    : Icon(
-                        product.icon,
-                        size: 76,
-                        color: const Color(0xFF40204F),
-                      ),
+                height: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Icon(
+                    product.icon,
+                    size: 76,
+                    color: const Color(0xFF40204F),
+                  );
+                },
+              )
+            : Icon(
+                product.icon,
+                size: 76,
+                color: const Color(0xFF40204F),
               ),
-            ),
+      ),
+    ),
+    Positioned(
+      top: 8,
+      right: 8,
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+        ),
+        child: IconButton(
+          onPressed: widget.onWishlist,
+          icon: Icon(
+            widget.isWishlisted
+                ? Icons.favorite
+                : Icons.favorite_border,
+            color: widget.isWishlisted
+                ? Colors.red
+                : plum,
           ),
+        ),
+      ),
+    ),
+  ],
+),
+),
 
           Expanded(
             flex: 5,
