@@ -531,8 +531,10 @@ return Column(
             ),
             itemBuilder: (context, index) {
               final product = firestoreProducts[index];
-              return ProductCard(
+return ProductCard(
   product: product,
+  isWishlisted: wishlist.contains(product),
+  onWishlist: () => toggleWishlist(product),
   onAdd: () => addToCart(product),
   onAddQuantity: (quantity) {
     for (int i = 0; i < quantity; i++) {
