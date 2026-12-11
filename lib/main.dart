@@ -453,6 +453,7 @@ return Column(
     ),
     child: TextField(
     focusNode: searchFocusNode,
+    keyboardType: TextInputType.text,
       onChanged: (value) {
         setState(() {
           searchQuery = value;
