@@ -583,12 +583,16 @@ class ProductCard extends StatefulWidget {
   final Product product;
   final VoidCallback onAdd;
   final ValueChanged<int> onAddQuantity;
+  final bool isWishlisted;
+  final VoidCallback onWishlist;
 
   const ProductCard({
     super.key,
     required this.product,
     required this.onAdd,
     required this.onAddQuantity,
+    required this.isWishlisted,
+    required this.onWishlist,
   });
 
   @override
