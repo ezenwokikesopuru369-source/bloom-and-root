@@ -455,9 +455,7 @@ return Column(
     focusNode: searchFocusNode,
     keyboardType: TextInputType.text,
       onChanged: (value) {
-        setState(() {
-          searchQuery = value;
-        });
+         searchQuery = value;
       },
       decoration: const InputDecoration(
         hintText: 'Search products...',
