@@ -166,18 +166,7 @@ class _StoreHomePageState extends State<StoreHomePage> {
   Stream<QuerySnapshot<Map<String, dynamic>>> get productStream =>
       FirebaseFirestore.instance.collection('products').snapshots();
 
-  void addToCart(Product product) {
-    setState(() {
-      cart.add(product);
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${product.name} added to your bag'),
-        backgroundColor: plum,
-      ),
-    );
-  }
+  
 
   @override
   Widget build(BuildContext context) {
