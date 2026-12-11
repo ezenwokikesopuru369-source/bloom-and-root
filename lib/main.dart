@@ -190,6 +190,15 @@ void addToCart(Product product) {
     ),
   );
 }
+    void toggleWishlist(Product product) {
+  setState(() {
+    if (wishlist.contains(product)) {
+      wishlist.remove(product);
+    } else {
+      wishlist.add(product);
+    }
+  });
+    }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> get productStream =>
       FirebaseFirestore.instance.collection('products').snapshots();
