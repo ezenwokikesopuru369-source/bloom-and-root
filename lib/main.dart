@@ -256,6 +256,7 @@ void addToCart(Product product) {
         });
       },
     ),
+    _buildWishlist(),
     const AccountPage(),
   ],
 ),
