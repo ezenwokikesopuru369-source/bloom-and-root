@@ -162,6 +162,33 @@ class _StoreHomePageState extends State<StoreHomePage> {
     ScrollController();
 
   final List<Product> cart = [];
+void addToCart(Product product) {
+  final oldOffset = shopScrollController.hasClients
+      ? shopScrollController.offset
+      : 0.0;
+
+  setState(() {
+    cart.add(product);
+  });
+
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && shopScrollController.hasClients) {
+      final maxOffset =
+          shopScrollController.position.maxScrollExtent;
+
+      shopScrollController.jumpTo(
+        oldOffset.clamp(0.0, maxOffset).toDouble(),
+      );
+    }
+  });
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text('${product.name} added to your bag'),
+      backgroundColor: plum,
+    ),
+  );
+}
 
   Stream<QuerySnapshot<Map<String, dynamic>>> get productStream =>
       FirebaseFirestore.instance.collection('products').snapshots();
