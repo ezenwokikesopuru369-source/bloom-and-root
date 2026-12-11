@@ -203,7 +203,60 @@ void addToCart(Product product) {
   Stream<QuerySnapshot<Map<String, dynamic>>> get productStream =>
       FirebaseFirestore.instance.collection('products').snapshots();
 
-  
+  Widget _buildWishlist() {
+  if (wishlist.isEmpty) {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.favorite_border,
+            size: 65,
+            color: plum,
+          ),
+          SizedBox(height: 12),
+          Text(
+            'Your wishlist is empty',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: ink,
+            ),
+          ),
+          SizedBox(height: 6),
+          Text('Save your favourite products here.'),
+        ],
+      ),
+    );
+  }
+
+  return GridView.builder(
+    padding: const EdgeInsets.all(16),
+    itemCount: wishlist.length,
+    gridDelegate:
+        const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 14,
+      childAspectRatio: .62,
+    ),
+    itemBuilder: (context, index) {
+      final product = wishlist[index];
+
+      return ProductCard(
+        product: product,
+        isWishlisted: true,
+        onWishlist: () => toggleWishlist(product),
+        onAdd: () => addToCart(product),
+        onAddQuantity: (quantity) {
+          for (int i = 0; i < quantity; i++) {
+            addToCart(product);
+          }
+        },
+      );
+    },
+  );
+  }
 
   @override
   Widget build(BuildContext context) {
