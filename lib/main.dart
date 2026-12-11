@@ -162,6 +162,7 @@ class _StoreHomePageState extends State<StoreHomePage> {
     ScrollController();
 
   final List<Product> cart = [];
+  final List<Product> wishlist = [];
 void addToCart(Product product) {
   final oldOffset = shopScrollController.hasClients
       ? shopScrollController.offset
