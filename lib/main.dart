@@ -171,6 +171,27 @@ class _StoreHomePageState extends State<StoreHomePage> {
 
   final List<Product> cart = [];
   final List<Product> wishlist = [];
+    Product productFromWishlist(
+  Map<String, dynamic> data,
+  String id,
+) {
+  final category = (data['category'] ?? 'Skincare').toString();
+
+  return Product(
+    (data['name'] ?? '').toString(),
+    id,
+    category,
+    (data['description'] ?? '').toString(),
+    (data['price'] ?? '').toString(),
+    category == 'Perfumes'
+        ? Icons.local_florist_outlined
+        : Icons.spa_outlined,
+    category == 'Perfumes'
+        ? const Color(0xFFF0DDE7)
+        : const Color(0xFFE9DDEB),
+    (data['imageUrl'] ?? '').toString(),
+  );
+    }
 void addToCart(Product product) {
   final oldOffset = shopScrollController.hasClients
       ? shopScrollController.offset
@@ -644,7 +665,7 @@ return Column(
               final product = firestoreProducts[index];
 return ProductCard(
   product: product,
-  isWishlisted: wishlist.contains(product),
+  isWishlisted: wishlist.any((item) => item.id == product.id),
   onWishlist: () => toggleWishlist(product),
   onAdd: () => addToCart(product),
   onAddQuantity: (quantity) {
