@@ -154,6 +154,34 @@ class Product {
   }
 }
 
+class ProductReview {
+  final String id;
+  final String customerName;
+  final String comment;
+  final int rating;
+  final DateTime date;
+
+  ProductReview({
+    required this.id,
+    required this.customerName,
+    required this.comment,
+    required this.rating,
+    required this.date,
+  });
+
+  factory ProductReview.fromFirestore(
+    Map<String, dynamic> data,
+    String id,
+  ) {
+    return ProductReview(
+      id: id,
+      customerName: (data['customerName'] ?? 'Customer').toString(),
+      comment: (data['comment'] ?? '').toString(),
+      rating: (data['rating'] ?? 5) as int,
+      date: (data['date'] as Timestamp?)?.toDate() ?? DateTime.now(),
+    );
+  }
+}
 
 class StoreHomePage extends StatefulWidget {
   const StoreHomePage({super.key});
@@ -298,6 +326,54 @@ Future<void> toggleWishlist(Product product) async {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Could not save your wishlist. Please try again.'),
+      ),
+    );
+  }
+}
+ 
+Future<void> submitProductReview({
+  required Product product,
+  required String customerName,
+  required String comment,
+  required int rating,
+}) async {
+  final user = FirebaseAuth.instance.currentUser;
+
+  if (user == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Please sign in to submit a review.'),
+      ),
+    );
+    return;
+  }
+
+  try {
+    await FirebaseFirestore.instance
+        .collection('products')
+        .doc(product.id)
+        .collection('reviews')
+        .add({
+      'customerUid': user.uid,
+      'customerName': customerName,
+      'comment': comment,
+      'rating': rating,
+      'date': FieldValue.serverTimestamp(),
+    });
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Your review was submitted successfully!'),
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Could not submit your review. Please try again.'),
       ),
     );
   }
