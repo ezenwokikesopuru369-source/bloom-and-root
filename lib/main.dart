@@ -1030,6 +1030,26 @@ class _ProductCardState extends State<ProductCard> {
                       fontSize: 15,
                     ),
                   ),
+                TextButton.icon(
+  onPressed: widget.onReviews,
+  icon: const Icon(
+    Icons.star_outline,
+    color: Color(0xFFFFB300),
+    size: 17,
+  ),
+  label: const Text(
+    'Reviews & Ratings',
+    style: TextStyle(
+      color: Color(0xFF68447D),
+      fontSize: 11,
+      fontWeight: FontWeight.bold,
+    ),
+  ),
+  style: TextButton.styleFrom(
+    padding: EdgeInsets.zero,
+    visualDensity: VisualDensity.compact,
+  ),
+),
 
                   const Spacer(),
 
