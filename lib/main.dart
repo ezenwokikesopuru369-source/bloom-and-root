@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:http_parser/http_parser.dart';
 import 'dart:typed_data';
 import 'dart:convert';
