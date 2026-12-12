@@ -172,6 +172,7 @@ class _StoreHomePageState extends State<StoreHomePage> {
 
   final List<Product> cart = [];
   final List<Product> wishlist = [];
+  StreamSubscription<User?>? authSubscription;
     Product productFromWishlist(
   Map<String, dynamic> data,
   String id,
