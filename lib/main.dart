@@ -751,10 +751,10 @@ return ProductCard(
 
   @override
 void dispose() {
+  authSubscription?.cancel();
   searchFocusNode.dispose();
   shopScrollController.dispose();
   super.dispose();
-  }
 }
 
 
