@@ -379,6 +379,17 @@ Future<void> submitProductReview({
   }
 }
 
+void openProductReviews(Product product) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => ProductReviewsPage(
+        product: product,
+      ),
+    ),
+  );
+}
+
   Stream<QuerySnapshot<Map<String, dynamic>>> get productStream =>
       FirebaseFirestore.instance.collection('products').snapshots();
 
