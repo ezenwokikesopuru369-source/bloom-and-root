@@ -191,7 +191,41 @@ class _StoreHomePageState extends State<StoreHomePage> {
         : const Color(0xFFE9DDEB),
     (data['imageUrl'] ?? '').toString(),
   );
+}
+
+Future<void> loadWishlist() async {
+  final user = FirebaseAuth.instance.currentUser;
+
+  if (user == null) {
+    if (mounted) {
+      setState(() => wishlist.clear());
     }
+    return;
+  }
+
+  try {
+    final snapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('wishlist')
+        .get();
+
+    if (!mounted) return;
+
+    setState(() {
+      wishlist
+        ..clear()
+        ..addAll(
+          snapshot.docs.map(
+            (doc) => productFromWishlist(doc.data(), doc.id),
+          ),
+        );
+    });
+  } catch (e) {
+    debugPrint('Could not load wishlist: $e');
+  }
+}
+    
 void addToCart(Product product) {
   final oldOffset = shopScrollController.hasClients
       ? shopScrollController.offset
