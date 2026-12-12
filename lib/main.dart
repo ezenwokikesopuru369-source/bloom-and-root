@@ -359,6 +359,11 @@ Future<void> toggleWishlist(Product product) async {
     },
   );
   }
+@override
+void initState() {
+  super.initState();
+  loadWishlist();
+}
 
   @override
   Widget build(BuildContext context) {
