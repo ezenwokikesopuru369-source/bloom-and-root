@@ -3066,3 +3066,350 @@ class MyOrdersPage extends StatelessWidget {
     );
   }
 }
+
+class ProductReviewsPage extends StatefulWidget {
+  final Product product;
+
+  const ProductReviewsPage({
+    super.key,
+    required this.product,
+  });
+
+  @override
+  State<ProductReviewsPage> createState() =>
+      _ProductReviewsPageState();
+}
+
+class _ProductReviewsPageState
+    extends State<ProductReviewsPage> {
+  int selectedRating = 5;
+
+  final TextEditingController nameController =
+      TextEditingController();
+
+  final TextEditingController commentController =
+      TextEditingController();
+
+  bool isSubmitting = false;
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    commentController.dispose();
+    super.dispose();
+  }
+    
+  double calculateAverage(List<ProductReview> reviews) {
+    if (reviews.isEmpty) return 0;
+
+    final total = reviews.fold<int>(
+      0,
+      (sum, review) => sum + review.rating,
+    );
+
+    return total / reviews.length;
+  }
+
+Widget buildStars({
+  required int rating,
+  double size = 25,
+}) {
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: List.generate(5, (index) {
+      return Icon(
+        index < rating
+            ? Icons.star
+            : Icons.star_border,
+        color: const Color(0xFFFFB300),
+        size: size,
+      );
+    }),
+  );
+}
+
+Future<void> submitReview() async {
+  final user = FirebaseAuth.instance.currentUser;
+
+  if (user == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Please sign in to submit a review.'),
+      ),
+    );
+    return;
+  }
+
+  final name = nameController.text.trim();
+  final comment = commentController.text.trim();
+
+  if (name.isEmpty || comment.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Please enter your name and review.'),
+      ),
+    );
+    return;
+  }
+
+  setState(() => isSubmitting = true);
+
+  try {
+    await FirebaseFirestore.instance
+        .collection('products')
+        .doc(widget.product.id)
+        .collection('reviews')
+        .add({
+      'customerUid': user.uid,
+      'customerName': name,
+      'comment': comment,
+      'rating': selectedRating,
+      'date': FieldValue.serverTimestamp(),
+    });
+
+    nameController.clear();
+    commentController.clear();
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Review submitted successfully!'),
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Could not submit review. Please try again.'),
+      ),
+    );
+  } finally {
+    if (mounted) {
+      setState(() => isSubmitting = false);
+    }
+  }
+}
+}
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    backgroundColor: cream,
+    appBar: AppBar(
+      title: const Text('Product Reviews'),
+      backgroundColor: cream,
+      foregroundColor: plum,
+    ),
+    body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('products')
+          .doc(widget.product.id)
+          .collection('reviews')
+          .orderBy('date', descending: true)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Center(
+            child: Text('Could not load reviews.'),
+          );
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
+
+        final reviews = snapshot.data!.docs
+            .map((doc) => ProductReview.fromFirestore(
+                  doc.data(),
+                  doc.id,
+                ))
+            .toList();
+
+        final average = calculateAverage(reviews);
+
+        return ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            Text(
+              widget.product.name,
+              style: const TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF40204F),
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            Row(
+              children: [
+                buildStars(
+                  rating: average.round(),
+                  size: 25,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${average.toStringAsFixed(1)} / 5',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+
+            Text('${reviews.length} customer reviews'),
+
+            const Divider(height: 30),
+
+            const Text(
+              'Write a Review',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF40204F),
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            const Text('Select your rating'),
+
+            Row(
+              children: List.generate(5, (index) {
+                return IconButton(
+                  onPressed: () {
+                    setState(() {
+                      selectedRating = index + 1;
+                    });
+                  },
+                  icon: Icon(
+                    index < selectedRating
+                        ? Icons.star
+                        : Icons.star_border,
+                    color: const Color(0xFFFFB300),
+                    size: 30,
+                  ),
+                );
+              }),
+            ),
+
+            TextField(
+              controller: nameController,
+              decoration: InputDecoration(
+                labelText: 'Your name',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            TextField(
+              controller: commentController,
+              maxLines: 4,
+              decoration: InputDecoration(
+                labelText: 'Write your review',
+                alignLabelWithHint: true,
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 14),
+
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: isSubmitting ? null : submitReview,
+                style: FilledButton.styleFrom(
+                  backgroundColor: plum,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                child: isSubmitting
+                    ? const CircularProgressIndicator(
+                        color: Colors.white,
+                      )
+                    : const Text('SUBMIT REVIEW'),
+              ),
+            ),
+
+            const Divider(height: 35),
+
+            const Text(
+              'Customer Reviews',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF40204F),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            if (reviews.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(20),
+                child: Center(
+                  child: Text('No reviews yet. Be the first!'),
+                ),
+              ),
+
+            ...reviews.map((review) {
+              return Card(
+                color: Colors.white,
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        review.customerName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF40204F),
+                        ),
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      buildStars(
+                        rating: review.rating,
+                        size: 19,
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      Text(review.comment),
+
+                      const SizedBox(height: 6),
+
+                      Text(
+                        '${review.date.day}/${review.date.month}/${review.date.year}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
+        );
+      },
+    ),
+  );
+}
+
