@@ -839,6 +839,7 @@ class ProductCard extends StatefulWidget {
   final ValueChanged<int> onAddQuantity;
   final bool isWishlisted;
   final VoidCallback onWishlist;
+  final VoidCallback onReviews;
 
   const ProductCard({
     super.key,
@@ -847,6 +848,7 @@ class ProductCard extends StatefulWidget {
     required this.onAddQuantity,
     required this.isWishlisted,
     required this.onWishlist,
+    required this.onReviews,
   });
 
   @override
