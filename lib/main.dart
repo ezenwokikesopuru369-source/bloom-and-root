@@ -420,20 +420,21 @@ Future<void> submitProductReview({
       childAspectRatio: .62,
     ),
     itemBuilder: (context, index) {
-      final product = wishlist[index];
+  final product = wishlist[index];
 
-      return ProductCard(
-        product: product,
-        isWishlisted: true,
-        onWishlist: () => toggleWishlist(product),
-        onAdd: () => addToCart(product),
-        onAddQuantity: (quantity) {
-          for (int i = 0; i < quantity; i++) {
-            addToCart(product);
-          }
-        },
-      );
+  return ProductCard(
+    product: product,
+    isWishlisted: true,
+    onWishlist: () => toggleWishlist(product),
+    onReviews: () => openProductReviews(product),
+    onAdd: () => addToCart(product),
+    onAddQuantity: (quantity) {
+      for (int i = 0; i < quantity; i++) {
+        addToCart(product);
+      }
     },
+  );
+},
   );
 }
 @override
