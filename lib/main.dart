@@ -199,14 +199,53 @@ void addToCart(Product product) {
   );
 }
     void toggleWishlist(Product product) {
+  se
+Future<void> toggleWishlist(Product product) async {
+  final user = FirebaseAuth.instance.currentUser;
+
+  final alreadySaved =
+      wishlist.any((item) => item.id == product.id);
+
   setState(() {
-    if (wishlist.contains(product)) {
-      wishlist.remove(product);
+    if (alreadySaved) {
+      wishlist.removeWhere((item) => item.id == product.id);
     } else {
       wishlist.add(product);
     }
   });
+
+  // Guests keep their wishlist locally.
+  if (user == null) return;
+
+  final wishlistRef = FirebaseFirestore.instance
+      .collection('users')
+      .doc(user.uid)
+      .collection('wishlist')
+      .doc(product.id);
+
+  try {
+    if (alreadySaved) {
+      await wishlistRef.delete();
+    } else {
+      await wishlistRef.set({
+        'name': product.name,
+        'category': product.category,
+        'description': product.description,
+        'price': product.price,
+        'imageUrl': product.imageUrl,
+        'savedAt': FieldValue.serverTimestamp(),
+      });
     }
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Could not save your wishlist. Please try again.'),
+      ),
+    );
+  }
+}
 
   Stream<QuerySnapshot<Map<String, dynamic>>> get productStream =>
       FirebaseFirestore.instance.collection('products').snapshots();
