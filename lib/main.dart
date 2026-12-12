@@ -255,8 +255,7 @@ void addToCart(Product product) {
     ),
   );
 }
-    void toggleWishlist(Product product) {
-  se
+    
 Future<void> toggleWishlist(Product product) async {
   final user = FirebaseAuth.instance.currentUser;
 
@@ -756,7 +755,7 @@ void dispose() {
   shopScrollController.dispose();
   super.dispose();
 }
-
+ }
 
 class ProductCard extends StatefulWidget {
   final Product product;
