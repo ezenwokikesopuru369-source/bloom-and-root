@@ -787,6 +787,7 @@ return ProductCard(
   product: product,
   isWishlisted: wishlist.any((item) => item.id == product.id),
   onWishlist: () => toggleWishlist(product),
+  onReviews: () => openProductReviews(product),
   onAdd: () => addToCart(product),
   onAddQuantity: (quantity) {
     for (int i = 0; i < quantity; i++) {
