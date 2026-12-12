@@ -2398,14 +2398,15 @@ widget.cart.clear();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Order error: $e')),
     );
-  } finally {
+    } finally {
     if (mounted) {
       setState(() => loading = false);
     }
   }
-  
+}
+
   @override
-  Widget build(BuildContext context) {
+    Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Checkout'),
