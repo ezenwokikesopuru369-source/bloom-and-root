@@ -1033,35 +1033,44 @@ class _ProductCardState extends State<ProductCard> {
 
                   const SizedBox(height: 4),
 
-                  Text(
-                    product.price,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF68447D),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 15,
-                    ),
-                  ),
-                TextButton.icon(
-  onPressed: widget.onReviews,
-  icon: const Icon(
-    Icons.star_outline,
-    color: Color(0xFFFFB300),
-    size: 17,
-  ),
-  label: const Text(
-    'Reviews & Ratings',
-    style: TextStyle(
-      color: Color(0xFF68447D),
-      fontSize: 11,
-      fontWeight: FontWeight.bold,
+                  Row(
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [
+    Expanded(
+      child: Text(
+        product.price,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: Color(0xFF68447D),
+          fontWeight: FontWeight.w900,
+          fontSize: 15,
+        ),
+      ),
     ),
-  ),
-  style: TextButton.styleFrom(
-    padding: EdgeInsets.zero,
-    visualDensity: VisualDensity.compact,
-  ),
+    TextButton.icon(
+      onPressed: widget.onReviews,
+      icon: const Icon(
+        Icons.star_outline,
+        color: Color(0xFFFFB300),
+        size: 15,
+      ),
+      label: const Text(
+        'Reviews',
+        style: TextStyle(
+          color: Color(0xFF68447D),
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero,
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+      ),
+    ),
+  ],
 ),
 
                   const Spacer(),
