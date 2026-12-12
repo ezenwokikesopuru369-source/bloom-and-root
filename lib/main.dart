@@ -117,6 +117,7 @@ class Product {
 
   const Product(
     this.name,
+    this.id,
     this.category,
     this.description,
     this.price,
@@ -125,7 +126,10 @@ class Product {
     this.imageUrl,
   );
 
-  factory Product.fromFirestore(Map<String, dynamic> data) {
+  factory Product.fromFirestore(
+    Map<String, dynamic> data,
+    String id,
+  ) {
     final category = (data['category'] ?? 'Skincare').toString();
     final rawPrice = data['price'];
     final price = rawPrice is num
@@ -134,6 +138,7 @@ class Product {
 
     return Product(
       (data['name'] ?? '').toString(),
+      id,
       category,
       (data['description'] ?? '').toString(),
       '₦$price',
@@ -147,6 +152,8 @@ class Product {
     );
   }
 }
+
+
 class StoreHomePage extends StatefulWidget {
   const StoreHomePage({super.key});
 
