@@ -555,7 +555,7 @@ StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
     }
 
     final firestoreProducts = snapshot.data!.docs
-    .map((doc) => Product.fromFirestore(doc.data()))
+    .map((doc) => Product.fromFirestore(doc.data(), doc.id))
     .where((p) {
   final matchesCategory = selectedCategory == 'All' ||
       p.category == selectedCategory;
