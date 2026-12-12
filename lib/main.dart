@@ -360,11 +360,15 @@ Future<void> toggleWishlist(Product product) async {
       );
     },
   );
-  }
+}
 @override
 void initState() {
   super.initState();
-  loadWishlist();
+
+  authSubscription =
+      FirebaseAuth.instance.authStateChanges().listen((user) {
+    loadWishlist();
+  });
 }
 
   @override
