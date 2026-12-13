@@ -3052,14 +3052,92 @@ class MyOrdersPage extends StatelessWidget {
 
                       const SizedBox(height: 6),
 
-                      Text(
-                        'Order Status: ${order['status'] ?? 'Pending Payment'}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      
+Text(
+  'Order Status: ${order['status'] ?? 'Order Placed'}',
+  style: const TextStyle(
+    fontWeight: FontWeight.bold,
+    color: plum,
+  ),
+),
 
-                      const SizedBox(height: 8),
+const SizedBox(height: 16),
+
+const Text(
+  'TRACK YOUR ORDER',
+  style: TextStyle(
+    fontWeight: FontWeight.bold,
+    color: plum,
+    fontSize: 14,
+  ),
+),
+
+const SizedBox(height: 12),
+
+Builder(
+  builder: (context) {
+    final stages = [
+      'Order Placed',
+      'Payment Confirmed',
+      'Processing',
+      'Shipped',
+      'Delivered',
+    ];
+
+    final status = order['status']?.toString() ?? 'Order Placed';
+
+    int currentStage = stages.indexOf(status);
+
+    if (currentStage == -1) {
+      currentStage = 0;
+    }
+
+    return Column(
+      children: List.generate(stages.length, (i) {
+        final completed = i <= currentStage;
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              children: [
+                Icon(
+                  completed
+                      ? Icons.check_circle
+                      : Icons.radio_button_unchecked,
+                  color: completed ? plum : Colors.grey,
+                  size: 22,
+                ),
+                if (i != stages.length - 1)
+                  Container(
+                    width: 2,
+                    height: 30,
+                    color: completed ? plum : Colors.grey.shade300,
+                  ),
+              ],
+            ),
+            const SizedBox(width: 12),
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                stages[i],
+                style: TextStyle(
+                  fontWeight: completed
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: completed ? plum : Colors.grey,
+                ),
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  },
+),
+
+const SizedBox(height: 8),
+
 
                       Text(
                         'Delivery Address: ${order['address'] ?? ''}',
