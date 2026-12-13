@@ -51,16 +51,48 @@ Future<void> main() async {
 if (!kIsWeb) {
   await FirebaseMessaging.instance.requestPermission();
 
-  final token = await FirebaseMessaging.instance.getToken();
+  // Save the customer's notification token when signed in.
+  FirebaseAuth.instance.authStateChanges().listen((user) async {
+    if (user == null) return;
 
-  debugPrint('Bloom&Root notification token: $token');
+    final token = await FirebaseMessaging.instance.getToken();
 
-  // Listen for notification taps when app is in background.
+    if (token == null) return;
+
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('devices')
+        .doc(token)
+        .set({
+      'token': token,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    
+    debugPrint('Customer notification token saved.');
+  });
+
+  // Save updated tokens when Firebase refreshes them.
+  FirebaseMessaging.instance.onTokenRefresh.listen((token) async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) return;
+
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('devices')
+        .doc(token)
+        .set({
+      'token': token,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  });
+
   FirebaseMessaging.onMessageOpenedApp.listen(
     openOrdersFromNotification,
   );
-  
-  // Check whether app was opened by tapping a notification.
+
   final initialMessage =
       await FirebaseMessaging.instance.getInitialMessage();
 
@@ -70,7 +102,7 @@ if (!kIsWeb) {
     });
   }
 }
- 
+
   runApp(const BloomAndRootApp());
 }
 
