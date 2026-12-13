@@ -2888,24 +2888,30 @@ if (order['paymentProofPath'] != null) ...[
                               );
                             }
                           },
-                          itemBuilder: (context) => const [
-                            PopupMenuItem(
-                              value: 'Processing',
-                              child: Text('Confirm Payment / Process'),
-                            ),
-                            PopupMenuItem(
-                              value: 'Shipped',
-                              child: Text('Mark as Shipped'),
-                            ),
-                            PopupMenuItem(
-                              value: 'Delivered',
-                              child: Text('Mark as Delivered'),
-                            ),
-                            PopupMenuItem(
-                              value: 'Cancelled',
-                              child: Text('Cancel Order'),
-                            ),
-                          ],
+                          
+itemBuilder: (context) => const [
+  PopupMenuItem(
+    value: 'Order Placed',
+    child: Text('Order Placed'),
+  ),
+  PopupMenuItem(
+    value: 'Processing',
+    child: Text('Confirm Payment / Process'),
+  ),
+  PopupMenuItem(
+    value: 'Shipped',
+    child: Text('Mark as Shipped'),
+  ),
+  PopupMenuItem(
+    value: 'Delivered',
+    child: Text('Mark as Delivered'),
+  ),
+  PopupMenuItem(
+    value: 'Cancelled',
+    child: Text('Cancel Order'),
+  ),
+],
+
                           child: const Chip(
                             label: Text('UPDATE ORDER STATUS'),
                             avatar: Icon(Icons.edit_outlined),
@@ -3087,11 +3093,21 @@ Builder(
 
     final status = order['status']?.toString() ?? 'Order Placed';
 
-    int currentStage = stages.indexOf(status);
+if (status == 'Cancelled') {
+  return const Text(
+    'This order has been cancelled.',
+    style: TextStyle(
+      color: Colors.red,
+      fontWeight: FontWeight.bold,
+    ),
+  );
+}
 
-    if (currentStage == -1) {
-      currentStage = 0;
-    }
+int currentStage = stages.indexOf(status);
+
+if (currentStage == -1) {
+  currentStage = 0;
+}
 
     return Column(
       children: List.generate(stages.length, (i) {
