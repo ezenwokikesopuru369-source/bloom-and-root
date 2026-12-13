@@ -2663,6 +2663,7 @@ Future<void> updateOrder(
 
   final updates = <String, dynamic>{
     'status': status,
+    'statusUpdatedAt': FieldValue.serverTimestamp(),
   };
 
   if (status == 'Processing') {
@@ -2677,7 +2678,7 @@ Future<void> updateOrder(
 
   await orderRef.update(updates);
 }
-  
+    
   @override
   Widget build(BuildContext context) {
     return Scaffold(
