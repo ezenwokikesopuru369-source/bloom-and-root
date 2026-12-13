@@ -2358,7 +2358,7 @@ final orderRef = await FirebaseFirestore.instance
   }(),
 
   'total': orderTotal,
-  'status': 'Pending Payment',
+  'status': 'Order Placed',
   'paymentStatus': 'Pending',
   'createdAt': FieldValue.serverTimestamp(),
 });
